@@ -267,7 +267,7 @@ export default function ReportsPage() {
                         Vendor Breakdown (Top {invSummary.vendor_breakdown.length})
                       </h3>
                       <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
+                        <table className="w-full">
                           <thead>
                             <tr className="border-b border-slate-100">
                               <th className="text-left text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Vendor</th>
@@ -476,7 +476,7 @@ export default function ReportsPage() {
                         <p className="text-slate-400 italic text-sm text-center py-4">No bills of sale extracted yet.</p>
                       ) : (
                         <div className="overflow-x-auto">
-                          <table className="w-full text-sm">
+                          <table className="w-full">
                             <thead>
                               <tr className="border-b border-slate-100">
                                 <th className="text-left text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Buyer</th>

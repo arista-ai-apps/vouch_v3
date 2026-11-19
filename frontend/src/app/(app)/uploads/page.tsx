@@ -288,7 +288,7 @@ export default function UploadsPortal() {
                             <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Upload a file to populate this table</p>
                         </div>
                     ) : (
-                        <table className="w-full text-[11px] whitespace-nowrap">
+                        <table className="w-full">
                             <thead className="sticky top-0 bg-white z-10 shadow-sm">
                                 <tr>
                                     <th className="px-4 py-3 text-left font-black text-slate-400 uppercase tracking-widest bg-slate-50 border-b border-slate-100">#</th>

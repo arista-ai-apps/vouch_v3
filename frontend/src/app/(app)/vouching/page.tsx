@@ -102,7 +102,7 @@ export default function VoucherInbox() {
   const [showColumnSettings, setShowColumnSettings] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(new Set([
     'inv_number', 'hsn', 'inv_date', 'vendor_name', 'vendor_gstin', 
-    'taxable_val', 'cgst', 'sgst', 'igst', 'total_value', 'match_status'
+    'taxable_val', 'gst_total', 'total_value', 'match_status'
   ]));
 
   const allColumns = [
@@ -123,6 +123,7 @@ export default function VoucherInbox() {
     { id: 'cgst_rate', label: 'CGST %' },
     { id: 'sgst_rate', label: 'SGST %' },
     { id: 'igst_rate', label: 'IGST %' },
+    { id: 'gst_total', label: 'GST Amt (total)' },
     { id: 'cgst', label: 'CGST Amt' },
     { id: 'sgst', label: 'SGST Amt' },
     { id: 'igst', label: 'IGST Amt' },
@@ -509,7 +510,7 @@ export default function VoucherInbox() {
         {/* ── ALL VOUCHERS TABLE ─────────────────────────────────────────────── */}
         {activeTab === 'all' && (<>
           {/* phone: one card per voucher */}
-          <div className="space-y-3 md:hidden">
+          <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
             {loading ? (
               <div className="py-16 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></div>
             ) : filteredVouchers.length === 0 ? (
@@ -550,18 +551,18 @@ export default function VoucherInbox() {
             ))}
           </div>
           {/* tablet / desktop: full table */}
-          <div className="hidden md:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
-            <table className="w-full text-[11px] whitespace-nowrap">
+          <div className="hidden xl:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+            <table className="w-full">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
                   <th className="audit-table-header text-center w-10">#</th>
                   {visibleColumns.has('inv_number') && <th className="audit-table-header">Inv Number</th>}
                   {visibleColumns.has('hsn') && <th className="audit-table-header">HSN</th>}
-                  {visibleColumns.has('inv_date') && <th className="audit-table-header">Inv Date</th>}
+                  {visibleColumns.has('inv_date') && !visibleColumns.has('inv_number') && <th className="audit-table-header">Inv Date</th>}
                   {visibleColumns.has('vendor_name') && <th className="audit-table-header">Vendor Name</th>}
-                  {visibleColumns.has('vendor_gstin') && <th className="audit-table-header">Vendor GSTIN</th>}
+                  {visibleColumns.has('vendor_gstin') && !visibleColumns.has('vendor_name') && <th className="audit-table-header">Vendor GSTIN</th>}
                   {visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer Name</th>}
-                  {visibleColumns.has('buyer_gstin') && <th className="audit-table-header">Buyer GSTIN</th>}
+                  {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer GSTIN</th>}
                   {visibleColumns.has('shipping_address') && <th className="audit-table-header">Shipping Addr</th>}
                   {visibleColumns.has('billing_address') && <th className="audit-table-header">Billing Addr</th>}
                   {visibleColumns.has('place_of_supply') && <th className="audit-table-header">POS</th>}
@@ -572,12 +573,13 @@ export default function VoucherInbox() {
                   {visibleColumns.has('cgst_rate') && <th className="audit-table-header text-right">CGST %</th>}
                   {visibleColumns.has('sgst_rate') && <th className="audit-table-header text-right">SGST %</th>}
                   {visibleColumns.has('igst_rate') && <th className="audit-table-header text-right">IGST %</th>}
+                  {visibleColumns.has('gst_total') && !visibleColumns.has('taxable_val') && <th className="audit-table-header text-right">GST Amt</th>}
                   {visibleColumns.has('cgst') && <th className="audit-table-header text-right">CGST Amt</th>}
                   {visibleColumns.has('sgst') && <th className="audit-table-header text-right">SGST Amt</th>}
                   {visibleColumns.has('igst') && <th className="audit-table-header text-right">IGST Amt</th>}
                   {visibleColumns.has('total_value') && <th className="audit-table-header text-right">Grand Total</th>}
                   {visibleColumns.has('match_status') && <th className="audit-table-header text-right">Match Status</th>}
-                  <th className="audit-table-header text-right px-8">Actions</th>
+                  <th className="audit-table-header text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -590,7 +592,10 @@ export default function VoucherInbox() {
                     <td className="audit-table-cell text-center text-slate-400 font-mono">{i + 1}</td>
                     
                     {visibleColumns.has('inv_number') && (
-                      <td className="audit-table-cell font-mono text-slate-600 uppercase">{v.invoice_number || '—'}</td>
+                      <td className="audit-table-cell">
+                        <p className="font-mono uppercase text-slate-700">{v.invoice_number || '—'}</p>
+                        {visibleColumns.has('inv_date') && <p className="mt-0.5 text-[12.5px] text-slate-500">{v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('en-IN') : 'No date'}</p>}
+                      </td>
                     )}
                     
                     {visibleColumns.has('hsn') && (
@@ -601,25 +606,31 @@ export default function VoucherInbox() {
                       </td>
                     )}
                     
-                    {visibleColumns.has('inv_date') && (
+                    {visibleColumns.has('inv_date') && !visibleColumns.has('inv_number') && (
                       <td className="audit-table-cell text-slate-500">
                         {v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('en-IN') : '—'}
                       </td>
                     )}
                     
                     {visibleColumns.has('vendor_name') && (
-                      <td className="audit-table-cell font-bold text-slate-800">{v.vendor_name || '—'}</td>
+                      <td className="audit-table-cell">
+                        <p className="font-bold text-slate-800">{v.vendor_name || '—'}</p>
+                        {visibleColumns.has('vendor_gstin') && v.vendor_gstin && <p className="mt-0.5 font-mono text-slate-500">{v.vendor_gstin}</p>}
+                      </td>
                     )}
                     
-                    {visibleColumns.has('vendor_gstin') && (
+                    {visibleColumns.has('vendor_gstin') && !visibleColumns.has('vendor_name') && (
                       <td className="audit-table-cell font-mono text-[10px] text-slate-500">{v.vendor_gstin || '—'}</td>
                     )}
 
                     {visibleColumns.has('buyer_name') && (
-                      <td className="audit-table-cell font-bold text-slate-800">{v.buyer_name || '—'}</td>
+                      <td className="audit-table-cell">
+                        <p className="font-bold text-slate-800">{v.buyer_name || '—'}</p>
+                        {visibleColumns.has('buyer_gstin') && v.buyer_gstin && <p className="mt-0.5 font-mono text-slate-500">{v.buyer_gstin}</p>}
+                      </td>
                     )}
 
-                    {visibleColumns.has('buyer_gstin') && (
+                    {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && (
                       <td className="audit-table-cell font-mono text-[10px] text-slate-500">{v.buyer_gstin || '—'}</td>
                     )}
 
@@ -644,8 +655,11 @@ export default function VoucherInbox() {
                     )}
                     
                     {visibleColumns.has('taxable_val') && (
-                      <td className="audit-table-cell text-right font-medium text-slate-600">
-                        {v.taxable_value ? `₹${v.taxable_value.toLocaleString('en-IN')}` : '—'}
+                      <td className="audit-table-cell text-right">
+                        <p className="font-medium text-slate-700">{v.taxable_value ? `₹${v.taxable_value.toLocaleString('en-IN')}` : '—'}</p>
+                        {visibleColumns.has('gst_total') && (v.cgst || 0) + (v.sgst || 0) + (v.igst || 0) > 0 && (
+                          <p className="mt-0.5 text-[12.5px] text-slate-500">GST ₹{((v.cgst || 0) + (v.sgst || 0) + (v.igst || 0)).toLocaleString('en-IN')}</p>
+                        )}
                       </td>
                     )}
 
@@ -665,6 +679,12 @@ export default function VoucherInbox() {
                       <td className="audit-table-cell text-right text-slate-400">{v.igst_rate ? `${v.igst_rate}%` : '—'}</td>
                     )}
                     
+                    {visibleColumns.has('gst_total') && !visibleColumns.has('taxable_val') && (
+                      <td className="audit-table-cell text-right text-slate-600">
+                        {(v.cgst || 0) + (v.sgst || 0) + (v.igst || 0) ? `₹${((v.cgst || 0) + (v.sgst || 0) + (v.igst || 0)).toLocaleString('en-IN')}` : '—'}
+                      </td>
+                    )}
+
                     {visibleColumns.has('cgst') && (
                       <td className="audit-table-cell text-right text-slate-500">{v.cgst ? `₹${v.cgst.toLocaleString('en-IN')}` : '—'}</td>
                     )}
@@ -708,7 +728,7 @@ export default function VoucherInbox() {
                         </div>
                       </td>
                     )}
-                    <td className="audit-table-cell text-right px-8">
+                    <td className="audit-table-cell text-right">
                       {(reconciling || reprocessingIds.has(v.id)) ? (
                         <div className="flex items-center justify-end gap-2 text-blue-600 animate-pulse">
                           <Loader2 size={12} className="animate-spin" />
@@ -915,7 +935,7 @@ export default function VoucherInbox() {
             </div>
 
             <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
-              <table className="w-full text-xs whitespace-nowrap">
+              <table className="w-full">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200">
                     <th className="audit-table-header text-center w-10">#</th>
@@ -924,7 +944,7 @@ export default function VoucherInbox() {
                     <th className="audit-table-header">HSN / SAC</th>
                     <th className="audit-table-header text-right">Invoice Value</th>
                     <th className="audit-table-header text-right">EBN Status</th>
-                    <th className="audit-table-header text-right px-8">Actions</th>
+                    <th className="audit-table-header text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -947,7 +967,7 @@ export default function VoucherInbox() {
                           Missing EBN
                         </span>
                       </td>
-                      <td className="audit-table-cell text-right px-8">
+                      <td className="audit-table-cell text-right">
                         <div className="flex items-center justify-end gap-2">
                            <a href={`${BACKEND_URL}/storage/${engagementId}/${v.filename}`} target="_blank"
                             className="p-1.5 rounded hover:bg-slate-200 text-slate-600" title="View PDF"><Eye size={14} /></a>
@@ -968,7 +988,7 @@ export default function VoucherInbox() {
         {/* ── MISSING DATA TAB ─────────────────────────────────────────────── */}
         {activeTab === 'missing_data' && (
           <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
-            <table className="w-full text-[11px] whitespace-nowrap">
+            <table className="w-full">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
                   <th className="audit-table-header text-center w-10">#</th>
@@ -977,7 +997,7 @@ export default function VoucherInbox() {
                   <th className="audit-table-header">Status</th>
                   <th className="audit-table-header">Missing Info</th>
                   <th className="audit-table-header">Suggestion</th>
-                  <th className="audit-table-header text-right px-8">Actions</th>
+                  <th className="audit-table-header text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -997,7 +1017,7 @@ export default function VoucherInbox() {
                     </td>
                     <td className="audit-table-cell text-slate-500 max-w-[300px] truncate" title={row.reason}>{row.reason.replace('Insufficient data to determine supply type. Missing: ', '')}</td>
                     <td className="audit-table-cell font-medium text-blue-700 italic">{row.suggestion}</td>
-                    <td className="audit-table-cell text-right px-8">
+                    <td className="audit-table-cell text-right">
                        <a href={`${BACKEND_URL}/storage/${engagementId}/${row.filename}`} target="_blank"
                             className="p-1.5 rounded hover:bg-slate-200 text-slate-600 inline-block" title="View PDF"><Eye size={14} /></a>
                     </td>
@@ -1011,7 +1031,7 @@ export default function VoucherInbox() {
         {/* ── TAX TYPE MISMATCH TAB ─────────────────────────────────────────── */}
         {activeTab === 'tax_type_mismatch' && (
           <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
-            <table className="w-full text-[11px] whitespace-nowrap">
+            <table className="w-full">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
                   <th className="audit-table-header text-center w-10">#</th>
@@ -1023,7 +1043,7 @@ export default function VoucherInbox() {
                   <th className="audit-table-header">Status</th>
                   <th className="audit-table-header">Reason</th>
                   <th className="audit-table-header">Suggestion</th>
-                  <th className="audit-table-header text-right px-8">Actions</th>
+                  <th className="audit-table-header text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1052,7 +1072,7 @@ export default function VoucherInbox() {
                     </td>
                     <td className="audit-table-cell text-slate-500 max-w-[200px] truncate" title={row.reason}>{row.reason}</td>
                     <td className="audit-table-cell font-medium text-blue-700 italic">{row.suggestion}</td>
-                    <td className="audit-table-cell text-right px-8">
+                    <td className="audit-table-cell text-right">
                        <a href={`${BACKEND_URL}/storage/${engagementId}/${row.filename}`} target="_blank"
                             className="p-1.5 rounded hover:bg-slate-200 text-slate-600 inline-block" title="View PDF"><Eye size={14} /></a>
                     </td>

@@ -144,7 +144,7 @@ export default function RegisterUpload() {
           </div>
         ) : (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="audit-card bg-emerald-50 border-emerald-200 flex items-center justify-between">
+            <div className="audit-card bg-emerald-50 border-emerald-200 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-emerald-500 p-1 rounded-full text-white shadow-sm">
                   <Check size={16} />

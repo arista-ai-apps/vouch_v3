@@ -1,10 +1,44 @@
 "use client";
 
 import Sidebar from "@/components/Sidebar";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu } from "lucide-react";
 import { useEngagement } from "@/lib/engagement";
+
+
+/**
+ * Copies each table header's text onto the matching cells as data-label, so the phone layout
+ * (stacked cards, see "ONE TABLE SYSTEM" in globals.css) can show "LABEL  value" rows.
+ * Re-runs when the page changes the DOM (data loads, tabs switch).
+ */
+function useResponsiveTables(root: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const el = root.current;
+    if (!enabled || !el) return;
+    let raf = 0;
+    const label = () => {
+      el.querySelectorAll("table").forEach((table) => {
+        const heads = Array.from(table.querySelectorAll("thead th")).map((th) => (th.textContent || "").trim());
+        if (!heads.length) return;
+        const wide = heads.length > 6 ? "1" : "0";
+        if ((table as HTMLElement).dataset.wide !== wide) (table as HTMLElement).dataset.wide = wide;
+        table.querySelectorAll("tbody tr").forEach((tr) => {
+          const cells = Array.from(tr.children) as HTMLElement[];
+          if (cells.length !== heads.length) return; // loading / empty-state rows use colspan
+          cells.forEach((td, i) => {
+            if (td.dataset.label !== heads[i]) td.dataset.label = heads[i];
+          });
+        });
+      });
+    };
+    const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(label); };
+    label();
+    const mo = new MutationObserver(schedule);
+    mo.observe(el, { childList: true, subtree: true });
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); };
+  }, [root, enabled]);
+}
 
 /**
  * App shell: fixed navy sidebar on desktop (lg and up), slide-out drawer on tablet and phone.
@@ -16,6 +50,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { clientName, period } = useEngagement();
   const [authed, setAuthed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  useResponsiveTables(mainRef, authed);
 
   useEffect(() => {
     if (localStorage.getItem("auth") !== "true") {
@@ -91,7 +127,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </header>
 
-        <main className="app-backdrop custom-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-7 md:py-8">
+        <main ref={mainRef} className="app-backdrop custom-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-7 md:py-8">
           <div key={pathname} className="page-enter mx-auto w-full max-w-[1280px]">{children}</div>
         </main>
       </div>

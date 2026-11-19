@@ -164,7 +164,7 @@ export default function PurchaseRegistry() {
           </div>
         ) : (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="audit-card bg-emerald-50 border-emerald-200 flex items-center justify-between">
+            <div className="audit-card bg-emerald-50 border-emerald-200 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <div className="bg-emerald-500 p-1 rounded-full text-white shadow-sm">
                   <CheckCircle size={16} />
@@ -205,7 +205,7 @@ export default function PurchaseRegistry() {
                </div>
                
                <div className="overflow-x-auto max-h-[600px] overflow-y-auto w-full relative">
-                 <table className="w-full text-[11px] whitespace-nowrap">
+                 <table className="w-full">
                     <thead className="sticky top-0 bg-slate-50 z-10 shadow-sm border-b border-slate-200">
                       <tr>
                         <th className="audit-table-header text-center w-10">#</th>

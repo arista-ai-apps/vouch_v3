@@ -399,3 +399,159 @@ input:focus { outline: none; }
 @media (max-width: 640px) {
   .fixed .max-w-md, .fixed .max-w-lg, .fixed .max-w-2xl { max-width: calc(100vw - 2rem); }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE TABLE SYSTEM
+   Every <table> inside the workspace shares this contract (written outside the Tailwind layers on
+   purpose so it wins over per-page utility classes). Readable 13.5px body text, 11.5px headers.
+   Below 768px every table turns into stacked cards (labels come from the header text, see
+   useResponsiveTables in DashboardLayout), so nothing needs sideways scrolling on a phone.
+   ═══════════════════════════════════════════════════════════════════════════ */
+main table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+main table thead th {
+  height: 44px;
+  padding: 0 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  text-align: left;
+}
+main table thead th.text-right { text-align: right; }
+main table thead th.text-center { text-align: center; }
+main table tbody td {
+  padding: 12px 14px;
+  font-size: 13.5px;
+  vertical-align: middle;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+main table tbody td.text-right { text-align: right; white-space: nowrap; }
+main table tbody td.text-center { text-align: center; }
+main table tbody td.font-mono, main table tbody td .font-mono { font-size: 12.5px; white-space: nowrap; }
+main table tbody tr:last-child td { border-bottom: 0; }
+main table tbody tr:hover { background: rgba(253, 230, 220, 0.38); }
+main table thead th:first-child, main table tbody td:first-child { padding-left: 18px; }
+main table thead th:last-child, main table tbody td:last-child { padding-right: 18px; }
+/* tiny badge / caption text is bumped so nothing in a table is under 11.5px */
+main table [class*="text-[8px]"], main table [class*="text-[9px]"], main table [class*="text-[10px]"], main table [class*="text-[11px]"] { font-size: 11.5px; }
+main table tbody td .truncate { max-width: 100%; }
+/* row action buttons: one size everywhere */
+main table td a[title], main table td button[title] { padding: 7px; border-radius: 8px; }
+
+/* no visible scrollbars: wide content still scrolls with trackpad / touch / shift-wheel */
+main .overflow-x-auto, main .scroll-x { scrollbar-width: none; -ms-overflow-style: none; }
+main .overflow-x-auto::-webkit-scrollbar, main .scroll-x::-webkit-scrollbar { display: none; }
+/* the page's own scrollbar only shows while you hover or scroll */
+main.custom-scrollbar { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+main.custom-scrollbar:hover { scrollbar-color: rgba(10, 15, 30, 0.22) transparent; }
+main.custom-scrollbar::-webkit-scrollbar-thumb { background: transparent; background-clip: content-box; }
+main.custom-scrollbar:hover::-webkit-scrollbar-thumb { background: rgba(10, 15, 30, 0.22); background-clip: content-box; }
+
+@media (max-width: 767px) {
+  /* the card that wraps a table disappears, each row becomes its own card */
+  main :is(div):has(> table) { overflow: visible !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+  main table, main table tbody, main table tr, main table td { display: block; width: 100%; }
+  main table thead { display: none; }
+  main table tbody {  }
+  main table tbody tr {
+    margin: 0 0 12px;
+    padding: 4px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    break-inside: avoid;
+  }
+  main table tbody tr:hover { background: var(--card); }
+  main table tbody td, main table tbody td:first-child, main table tbody td:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    text-align: right;
+    border-bottom: 1px dashed var(--border);
+    white-space: normal;
+  }
+  main table tbody tr td:last-child { border-bottom: 0; }
+  main table tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 45%;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  main table tbody td:not([data-label])::before, main table tbody td[data-label=""]::before { display: none; }
+  /* loading / empty-state rows: a plain centred message, no label */
+  main table tbody td[colspan] { justify-content: center; text-align: center; }
+  main table tbody td[data-label="#"] { display: none; }
+  main table tbody td.text-right { white-space: normal; }
+}
+
+/* tablets: tables with more than 6 columns become a two-column card grid instead of a squeezed table */
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* the card that wraps a table disappears, each row becomes its own card */
+  main :is(div):has(> table[data-wide="1"]) { overflow: visible !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+  main table[data-wide="1"], main table[data-wide="1"] tbody, main table[data-wide="1"] tr, main table[data-wide="1"] td { display: block; width: 100%; }
+  main table[data-wide="1"] thead { display: none; }
+  main table[data-wide="1"] tbody { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  main table[data-wide="1"] tbody tr {
+    margin: 0 0 12px;
+    padding: 4px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    break-inside: avoid;
+  }
+  main table[data-wide="1"] tbody tr:hover { background: var(--card); }
+  main table[data-wide="1"] tbody td, main table[data-wide="1"] tbody td:first-child, main table[data-wide="1"] tbody td:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    text-align: right;
+    border-bottom: 1px dashed var(--border);
+    white-space: normal;
+  }
+  main table[data-wide="1"] tbody tr td:last-child { border-bottom: 0; }
+  main table[data-wide="1"] tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 45%;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  main table[data-wide="1"] tbody td:not([data-label])::before, main table[data-wide="1"] tbody td[data-label=""]::before { display: none; }
+  /* loading / empty-state rows: a plain centred message, no label */
+  main table[data-wide="1"] tbody td[colspan] { justify-content: center; text-align: center; }
+  main table[data-wide="1"] tbody td[data-label="#"] { display: none; }
+  main table[data-wide="1"] tbody td.text-right { white-space: normal; }
+  main table[data-wide="1"] tbody tr { margin: 0; }
+  main table[data-wide="1"] tbody tr:has(td[colspan]) { grid-column: 1 / -1; }
+}
+
+/* tables never use italics for data cells, so every table reads the same */
+main table tbody td, main table tbody td * { font-style: normal; }
+main table tbody td.font-serif, main table tbody td .font-serif { font-family: var(--font-sans); }

@@ -216,7 +216,7 @@ export default function InsightsPage() {
                   ))}
                 </div>
                 <div className="audit-card p-0 overflow-x-auto">
-                  <table className="w-full text-xs">
+                  <table className="w-full">
                     <thead><tr>
                       {["Invoice", "Vendor", "Category", "Value", "ITC", "E-way", "Findings"].map((h) => <th key={h} className="audit-table-header">{h}</th>)}
                     </tr></thead>
@@ -230,7 +230,7 @@ export default function InsightsPage() {
                           <td className="audit-table-cell font-mono">{inr(r.total_value)}</td>
                           <td className="audit-table-cell">{itcBadge(r.itc_status)}</td>
                           <td className="audit-table-cell">{ewayBadge(r.eway_status)}</td>
-                          <td className="audit-table-cell space-y-1 min-w-[260px]">
+                          <td className="audit-table-cell space-y-1 min-w-[180px]">
                             {r.itc_reason && r.flags.includes("ITC") && <p className="text-amber-700"><b>ITC:</b> {r.itc_reason}</p>}
                             {r.eway_status === "MISSING" && <p className="text-rose-700"><b>E-way:</b> {r.eway_required_reason} No e-way bill number found.</p>}
                             {r.duplicate_reason && <p className="text-rose-700 flex gap-1"><Copy size={12} className="mt-0.5 shrink-0" /> {r.duplicate_reason}</p>}
@@ -250,7 +250,7 @@ export default function InsightsPage() {
                 <div className="px-4 py-3 text-xs text-slate-500 border-b border-slate-200">
                   Aggregated per vendor per financial year. The invoices don't show whether TDS was actually deducted — verify against books/26Q. 194Q applies only if the buyer's turnover exceeded ₹10 crore in the preceding year.
                 </div>
-                <table className="w-full text-xs">
+                <table className="w-full">
                   <thead><tr>{["Vendor", "FY", "Section", "Aggregate value", "Threshold", "Indicative TDS", "Basis", "Status"].map((h) => <th key={h} className="audit-table-header">{h}</th>)}</tr></thead>
                   <tbody>
                     {comp!.tds.length === 0 && <tr><td colSpan={8} className="audit-table-cell text-center text-slate-400 py-10">No vendor crosses a TDS threshold yet.</td></tr>}
@@ -262,7 +262,7 @@ export default function InsightsPage() {
                         <td className="audit-table-cell font-mono">{inr(t.aggregate_value)}</td>
                         <td className="audit-table-cell font-mono">{inr(t.threshold)}</td>
                         <td className="audit-table-cell font-mono">{inr(t.indicative_tds)}</td>
-                        <td className="audit-table-cell min-w-[220px] text-slate-600">{t.basis}</td>
+                        <td className="audit-table-cell min-w-[160px] text-slate-600">{t.basis}</td>
                         <td className="audit-table-cell">{t.status === "WATCH" ? <Badge tone="slate">Watch</Badge> : <Badge tone="amber">Verify deduction</Badge>}</td>
                       </tr>
                     ))}
@@ -304,7 +304,7 @@ export default function InsightsPage() {
                 </div>
                 {trends.months.length > 0 && (
                   <div className="audit-card p-0 overflow-x-auto">
-                    <table className="w-full text-xs">
+                    <table className="w-full">
                       <thead><tr>{["Month", "Purchases", "MoM", "Sales", "MoM", "Input GST", "Output GST", "Net GST payable"].map((h) => <th key={h} className="audit-table-header">{h}</th>)}</tr></thead>
                       <tbody>
                         {trends.months.map((m) => (

@@ -14,13 +14,14 @@ const allColumns = [
   { id: 'buyer_name', label: 'Buyer Name' },
   { id: 'buyer_gstin', label: 'Buyer GSTIN' },
   { id: 'taxable_val', label: 'Taxable Value' },
+  { id: 'gst_total', label: 'GST Amt (total)' },
   { id: 'cgst', label: 'CGST Amt' },
   { id: 'sgst', label: 'SGST Amt' },
   { id: 'igst', label: 'IGST Amt' },
   { id: 'total_value', label: 'Grand Total' },
   { id: 'match_status', label: 'Match Status' },
 ];
-const defaultColumns = () => new Set(allColumns.map(c => c.id));
+const defaultColumns = () => new Set(allColumns.map(c => c.id).filter(id => !['cgst', 'sgst', 'igst'].includes(id)));
 
 const money = (n: number | null | undefined) => (n ? `₹${n.toLocaleString('en-IN')}` : '—');
 
@@ -304,7 +305,7 @@ export default function BillOfSaleInbox() {
         </div>
 
         {/* phone: one card per bill */}
-        <div className="space-y-3 md:hidden">
+        <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
           {loading ? (
             <div className="py-16 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></div>
           ) : filteredBills.length === 0 ? (
@@ -344,22 +345,23 @@ export default function BillOfSaleInbox() {
         </div>
 
         {/* tablet / desktop: full table */}
-        <div className="hidden md:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
-          <table className="w-full text-[11px] whitespace-nowrap">
+        <div className="hidden xl:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+          <table className="w-full">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200">
                 <th className="audit-table-header text-center w-10">#</th>
                 {visibleColumns.has('sale_number') && <th className="audit-table-header">Sale Number</th>}
                 {visibleColumns.has('sale_date') && <th className="audit-table-header">Sale Date</th>}
                 {visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer Name</th>}
-                {visibleColumns.has('buyer_gstin') && <th className="audit-table-header">Buyer GSTIN</th>}
+                {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer GSTIN</th>}
                 {visibleColumns.has('taxable_val') && <th className="audit-table-header text-right">Taxable Val</th>}
+                {visibleColumns.has('gst_total') && <th className="audit-table-header text-right">GST Amt</th>}
                 {visibleColumns.has('cgst') && <th className="audit-table-header text-right">CGST Amt</th>}
                 {visibleColumns.has('sgst') && <th className="audit-table-header text-right">SGST Amt</th>}
                 {visibleColumns.has('igst') && <th className="audit-table-header text-right">IGST Amt</th>}
                 {visibleColumns.has('total_value') && <th className="audit-table-header text-right">Grand Total</th>}
                 {visibleColumns.has('match_status') && <th className="audit-table-header text-right">Match Status</th>}
-                <th className="audit-table-header text-right px-8">Actions</th>
+                <th className="audit-table-header text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -380,13 +382,19 @@ export default function BillOfSaleInbox() {
                     </td>
                   )}
                   {visibleColumns.has('buyer_name') && (
-                    <td className="audit-table-cell font-bold text-slate-800">{b.buyer_name || '—'}</td>
+                    <td className="audit-table-cell">
+                      <p className="font-bold text-slate-800">{b.buyer_name || '—'}</p>
+                      {visibleColumns.has('buyer_gstin') && b.buyer_gstin && <p className="mt-0.5 font-mono text-slate-500">{b.buyer_gstin}</p>}
+                    </td>
                   )}
-                  {visibleColumns.has('buyer_gstin') && (
+                  {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && (
                     <td className="audit-table-cell font-mono text-[10px] text-slate-500">{b.buyer_gstin || '—'}</td>
                   )}
                   {visibleColumns.has('taxable_val') && (
                     <td className="audit-table-cell text-right font-medium text-slate-600">{money(b.taxable_value)}</td>
+                  )}
+                  {visibleColumns.has('gst_total') && (
+                    <td className="audit-table-cell text-right text-slate-600">{money((b.cgst || 0) + (b.sgst || 0) + (b.igst || 0))}</td>
                   )}
                   {visibleColumns.has('cgst') && (
                     <td className="audit-table-cell text-right text-slate-500">{money(b.cgst)}</td>
@@ -427,7 +435,7 @@ export default function BillOfSaleInbox() {
                     </td>
                   )}
 
-                  <td className="audit-table-cell text-right px-8">
+                  <td className="audit-table-cell text-right">
                     {(reconciling || reprocessingIds.has(b.id)) ? (
                       <div className="flex items-center justify-end gap-2 text-blue-600 animate-pulse">
                         <Loader2 size={12} className="animate-spin" />
