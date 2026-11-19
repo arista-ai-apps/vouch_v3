@@ -160,7 +160,7 @@ export default function ReportsPage() {
             {/* SECTION 1: PURCHASE VOUCHING (INVOICES)             */}
             {/* ═══════════════════════════════════════════════════ */}
             <div className="space-y-1">
-              <div className="flex flex-col items-center gap-2 pb-3 border-b-2 border-blue-100 text-center sm:flex-row sm:gap-3 sm:pb-2 sm:justify-start sm:text-left">
+              <div className="flex items-center gap-3 pb-2 border-b-2 border-blue-100">
                 <div className="bg-blue-600 p-1.5 rounded-lg text-white shadow-sm">
                   <FileText size={16} />
                 </div>
@@ -209,7 +209,7 @@ export default function ReportsPage() {
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
                   <div className="space-y-6 lg:col-span-2">
                     {/* Quality Score */}
-                    <div className="audit-card flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-8 sm:text-left">
+                    <div className="audit-card flex items-center gap-8">
                       <div className="relative w-40 h-40 shrink-0">
                         <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                           <circle
@@ -411,7 +411,7 @@ export default function ReportsPage() {
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
                   <div className="space-y-6 lg:col-span-2">
                     {/* Extraction Rate */}
-                    <div className="audit-card flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-8 sm:text-left">
+                    <div className="audit-card flex items-center gap-8">
                       <div className="relative w-40 h-40 shrink-0">
                         <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                           <circle

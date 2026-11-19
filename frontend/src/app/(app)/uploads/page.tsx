@@ -164,48 +164,58 @@ export default function UploadsPortal() {
   };
 
   const Card = ({ title, status, icon: Icon, type }: { title: string, status: RegistryStatus, icon: any, type: string }) => (
-    <div className={`audit-card relative overflow-hidden transition-all hover:border-blue-500 ${activeViewer === type ? 'ring-2 ring-blue-500 border-transparent shadow-xl' : ''}`}>
-      <div className="mb-4 flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-900 text-white"><Icon size={18} /></div>
-          <div>
-            <h3 className="text-[15px] font-bold leading-tight text-slate-900">{title}</h3>
-            <p className="eyebrow mt-0.5" style={{ color: 'var(--muted-foreground)' }}>Audit input</p>
-          </div>
+    <div className={`audit-card bg-white p-5 relative overflow-hidden group hover:border-blue-500 transition-all ${activeViewer === type ? 'ring-2 ring-blue-500 border-transparent shadow-xl' : ''}`}>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+           <div className="p-2 bg-slate-900 rounded-lg text-white">
+             <Icon size={18} />
+           </div>
+           <div>
+             <h3 className="text-sm font-black text-slate-900 tracking-tight leading-none">{title}</h3>
+             <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Audit Input</p>
+           </div>
         </div>
-        {status.loaded
-          ? <span className="chip pill-success"><CheckCircle size={11} /> Ready</span>
-          : <span className="chip pill-danger"><AlertCircle size={11} /> Missing</span>}
+        <div>
+           {status.loaded ? (
+             <span className="flex items-center gap-1 px-1.5 py-0.5 bg-emerald-50 text-emerald-700 rounded text-[9px] font-black uppercase tracking-wider border border-emerald-100">
+                <CheckCircle size={10} /> READY
+             </span>
+           ) : (
+             <span className="flex items-center gap-1 px-1.5 py-0.5 bg-rose-50 text-rose-700 rounded text-[9px] font-black uppercase tracking-wider border border-rose-100">
+                <AlertCircle size={10} /> MISSING
+             </span>
+           )}
+        </div>
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-border bg-background px-4 py-3 text-center sm:grid-cols-[1fr_auto] sm:text-left">
-        <div className="min-w-0">
-          <p className="cell-sub" style={{ marginTop: 0 }}>Filename</p>
-          <p className="cell-name truncate">{status.loaded ? status.filename : 'Waiting…'}</p>
-        </div>
-        <div className="sm:text-right">
-          <p className="cell-sub" style={{ marginTop: 0 }}>Records</p>
-          <p className="cell-name tabular-nums text-blue-600">{status.rowCount}</p>
-        </div>
+      <div className="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg py-2 px-3 mb-4">
+         <div className="flex-1 truncate mr-2">
+            <p className="text-[8px] text-slate-400 font-black uppercase mb-0.5">Filename</p>
+            <p className="text-[10px] font-bold text-slate-700 truncate">{status.loaded ? status.filename : 'Waiting...'}</p>
+         </div>
+         <div className="text-right">
+            <p className="text-[8px] text-slate-400 font-black uppercase mb-0.5">Records</p>
+            <p className="text-[10px] font-black text-blue-600 tabular-nums">{status.rowCount}</p>
+         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <button
-          onClick={() => handleView(type)}
-          className={`flex h-10 items-center justify-center gap-2 rounded-[10px] text-[13px] font-bold transition-all ${
-            activeViewer === type ? 'bg-blue-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-          }`}
-        >
-          <Eye size={14} /> {activeViewer === type ? 'Close' : 'View data'}
-        </button>
-        <button
-          onClick={() => handleUploadClick(type)}
-          disabled={!!uploadingType}
-          className="flex h-10 items-center justify-center gap-2 rounded-[10px] bg-slate-900 text-[13px] font-bold text-white shadow-md transition-all hover:bg-black active:scale-95 disabled:opacity-50"
-        >
-          {uploadingType === type ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />}
-          {status.loaded ? 'Update' : 'Upload'}
-        </button>
+          <button 
+            onClick={() => handleView(type)}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-[10px] font-black transition-all ${
+                activeViewer === type ? 'bg-blue-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            <Eye size={12} /> {activeViewer === type ? 'CLOSE' : 'VIEW DATA'}
+          </button>
+          <button 
+            onClick={() => handleUploadClick(type)}
+            disabled={!!uploadingType}
+            className="flex items-center justify-center gap-1.5 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black hover:bg-black transition-all shadow-md active:scale-95 disabled:opacity-50"
+          >
+            {uploadingType === type ? <Loader2 size={12} className="animate-spin" /> : <CloudUpload size={12} />}
+            {status.loaded ? 'UPDATE' : 'UPLOAD'}
+          </button>
       </div>
     </div>
   );
@@ -213,7 +223,7 @@ export default function UploadsPortal() {
   return (
     <>
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="flex flex-col items-center gap-4 border-b border-border pb-6 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Registry Upload Portal</h1>
           </div>

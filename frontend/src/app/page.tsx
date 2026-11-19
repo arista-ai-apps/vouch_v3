@@ -64,13 +64,13 @@ export default function CompanySelection() {
           <div className="absolute inset-[130px] rounded-full bg-[radial-gradient(circle,rgba(230,80,27,0.32),rgba(230,80,27,0)_68%)]" />
           <span className="pulse-dot absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand" />
         </div>
-        <div className="mx-auto max-w-5xl text-center sm:text-left">
-          <div className="flex animate-fade-in items-baseline justify-center gap-2 sm:justify-start">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex animate-fade-in items-baseline gap-2">
             <span className="font-serif text-[28px] leading-none tracking-tight">Arista</span>
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">SV-CIE</span>
           </div>
           <p className="eyebrow mt-10 animate-fade-up sm:mt-14" style={{ animationDelay: "0.1s" }}>Audit workspace</p>
-          <h1 className="mx-auto mt-4 max-w-2xl animate-fade-up sm:mx-0 text-[2.4rem] leading-[1.04] sm:text-[3.6rem]" style={{ animationDelay: "0.2s" }}>
+          <h1 className="mt-4 max-w-2xl animate-fade-up text-[2.4rem] leading-[1.04] sm:text-[3.6rem]" style={{ animationDelay: "0.2s" }}>
             Select a client to <em className="text-brand">begin the audit.</em>
           </h1>
         </div>

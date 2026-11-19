@@ -553,20 +553,20 @@ export default function VoucherInbox() {
             ) : filteredVouchers.length === 0 ? (
               <div className="audit-card py-12 text-center text-slate-400 italic">No vouchers uploaded yet.</div>
             ) : filteredVouchers.map((v) => (
-              <div key={v.id} className="audit-card space-y-3 text-center">
-                <div className="flex flex-col items-center gap-1">
+              <div key={v.id} className="audit-card space-y-3">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-mono text-xs uppercase text-slate-500">{v.invoice_number || v.filename}</p>
                     <p className="mt-0.5 truncate font-bold text-slate-900">{v.vendor_name || '—'}</p>
                   </div>
-                  <p className="shrink-0 text-lg font-black text-slate-900">{v.total_value ? `₹${v.total_value.toLocaleString('en-IN')}` : '—'}</p>
+                  <p className="shrink-0 font-black text-slate-900">{v.total_value ? `₹${v.total_value.toLocaleString('en-IN')}` : '—'}</p>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                   <span>{v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('en-IN') : 'No date'}</span>
                   <span className="font-mono">HSN {!isMissingHsn(v.hsn_code) ? v.hsn_code : <span className="text-rose-500">missing</span>}</span>
                   {v.taxable_value ? <span>Taxable ₹{v.taxable_value.toLocaleString('en-IN')}</span> : null}
                 </div>
-                <div className="flex flex-col items-center gap-3 border-t border-slate-100 pt-3">
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <div className="min-w-0">
                     {v.match_status ? (
                       <Pill tone={matchTone(v.match_status)}>{matchLabel(v.match_status)}</Pill>

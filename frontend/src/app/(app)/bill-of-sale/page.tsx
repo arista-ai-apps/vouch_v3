@@ -336,20 +336,20 @@ export default function BillOfSaleInbox() {
           ) : filteredBills.length === 0 ? (
             <div className="audit-card py-12 text-center text-slate-400 italic">{emptyText}</div>
           ) : filteredBills.map((b) => (
-            <div key={b.id} className="audit-card space-y-3 text-center">
-              <div className="flex flex-col items-center gap-1">
+            <div key={b.id} className="audit-card space-y-3">
+              <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-mono text-xs uppercase text-slate-500">{b.sale_number || b.filename}</p>
                   <p className="mt-0.5 truncate font-bold text-slate-900">{b.buyer_name || '—'}</p>
                 </div>
-                <p className="shrink-0 text-lg font-black text-slate-900">{money(b.total_value)}</p>
+                <p className="shrink-0 font-black text-slate-900">{money(b.total_value)}</p>
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                 <span>{b.sale_date ? new Date(b.sale_date).toLocaleDateString('en-IN') : 'No date'}</span>
                 {b.buyer_gstin && <span className="font-mono">{b.buyer_gstin}</span>}
                 {b.taxable_value ? <span>Taxable {money(b.taxable_value)}</span> : null}
               </div>
-              <div className="flex flex-col items-center gap-3 border-t border-slate-100 pt-3">
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                 <div className="min-w-0">
                   {b.match_status ? (
                     <Pill tone={matchTone(b.match_status)}>{matchLabel(b.match_status)}</Pill>
