@@ -600,3 +600,33 @@ td > .cell-sub:only-child { margin-top: 0; }
 
 /* in stacked cards a pill keeps its own width, aligned right */
 @media (max-width: 1023px) { main table tbody td > .chip { justify-self: end; } }
+
+/* stacked cards on phone and tablet: label over value, everything centred */
+@media (max-width: 767px) {
+  main table tbody td, main table tbody td:first-child, main table tbody td:last-child { display: block; text-align: center; padding: 12px 0; }
+  main table tbody td::before { display: block; margin: 0 0 4px; padding: 0; max-width: none; text-align: center; }
+  main table tbody td:not([data-label])::before, main table tbody td[data-label=""]::before { display: none; }
+  main table tbody td > * { grid-column: auto; }
+  main table tbody td .row-actions { justify-content: center; }
+  main table tbody td .flex { justify-content: center; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  main table[data-wide="1"] tbody td, main table[data-wide="1"] tbody td:first-child, main table[data-wide="1"] tbody td:last-child { display: block; text-align: center; padding: 12px 0; }
+  main table[data-wide="1"] tbody td::before { display: block; margin: 0 0 4px; padding: 0; max-width: none; text-align: center; }
+  main table[data-wide="1"] tbody td:not([data-label])::before, main table[data-wide="1"] tbody td[data-label=""]::before { display: none; }
+  main table[data-wide="1"] tbody td > * { grid-column: auto; }
+  main table[data-wide="1"] tbody td .row-actions { justify-content: center; }
+}
+/* phone: nothing in the workspace may scroll sideways */
+@media (max-width: 767px) {
+  main { overflow-x: hidden; }
+  main .overflow-x-auto { overflow-x: visible; }
+}
+
+/* the row-number cell never shows in stacked cards */
+@media (max-width: 1023px) { main table tbody td[data-label="#"] { display: none !important; } }
+/* phones: card content is centred */
+@media (max-width: 639px) {
+  main .audit-card { text-align: center; }
+  main .audit-card h3.flex, main .audit-card h4.flex { justify-content: center; }
+}

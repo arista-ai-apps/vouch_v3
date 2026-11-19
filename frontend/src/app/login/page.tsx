@@ -49,12 +49,12 @@ export default function LoginPage() {
         </div>
         <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 -z-10 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(230,80,27,0.22),rgba(230,80,27,0)_65%)]" />
 
-        <header className="flex animate-fade-in items-baseline gap-2">
+        <header className="flex animate-fade-in items-baseline justify-center gap-2 lg:justify-start">
           <span className="font-serif text-[32px] leading-none tracking-tight">Arista</span>
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">SV-CIE</span>
         </header>
 
-        <div className="my-10 max-w-xl lg:my-0">
+        <div className="mx-auto my-10 max-w-xl text-center lg:mx-0 lg:my-0 lg:text-left">
           <p className="eyebrow animate-fade-up" style={{ animationDelay: "0.1s" }}>
             Smart Vouching &amp; Compliance Intelligence
           </p>
@@ -82,7 +82,7 @@ export default function LoginPage() {
 
       {/* ───────── form ───────── */}
       <main className="flex items-center justify-center px-5 py-12 sm:px-10">
-        <div className="w-full max-w-[420px] animate-fade-up" style={{ animationDelay: "0.15s" }}>
+        <div className="w-full max-w-[420px] animate-fade-up text-center sm:text-left" style={{ animationDelay: "0.15s" }}>
           <p className="eyebrow">Welcome back</p>
           <h2 className="mt-3 text-[2.4rem] leading-[1.05] text-foreground sm:text-[2.6rem]">Sign in</h2>
           <p className="mt-3 text-[15px] text-muted-foreground">Use your audit workspace credentials.</p>
@@ -94,11 +94,11 @@ export default function LoginPage() {
               </div>
             )}
             <div className="space-y-2">
-              <label htmlFor="username" className="text-[13px] font-bold text-foreground">Username</label>
+              <label htmlFor="username" className="block text-left text-[13px] font-bold text-foreground">Username</label>
               <input id="username" type="text" required autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className={inputCls} placeholder="admin" />
             </div>
             <div className="space-y-2">
-              <label htmlFor="password" className="text-[13px] font-bold text-foreground">Password</label>
+              <label htmlFor="password" className="block text-left text-[13px] font-bold text-foreground">Password</label>
               <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
             </div>
             <button
@@ -110,7 +110,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-8 flex items-center gap-2 text-xs text-muted-foreground">
+          <p className="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground sm:justify-start">
             <ShieldCheck className="h-4 w-4 text-brand" />
             Licensed to Arista Audit Partners LLP
           </p>

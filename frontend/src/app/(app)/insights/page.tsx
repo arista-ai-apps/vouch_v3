@@ -169,7 +169,7 @@ export default function InsightsPage() {
   return (
     <>
       <div className="space-y-6 max-w-6xl mx-auto">
-        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col items-center gap-4 border-b border-border pb-6 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
             <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Compliance Intelligence</h1>
             <p className="text-slate-500 mt-2">Automated ITC, e-way bill, TDS, duplicate and trend analysis across all extracted vouchers. Flags are indicators for CA review.</p>
@@ -198,7 +198,7 @@ export default function InsightsPage() {
               </div>
             )}
 
-            <div className="scroll-x flex gap-1 border-b border-slate-200">
+            <div className="flex flex-wrap justify-center gap-x-1 gap-y-0 border-b border-slate-200 sm:justify-start">
               {TABS.map((t) => (
                 <button key={t.id} onClick={() => setTab(t.id)}
                   className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-colors ${tab === t.id ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
@@ -209,7 +209,7 @@ export default function InsightsPage() {
 
             {tab === "compliance" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
                   {([["ALL", "All flagged"], ["ITC", "ITC"], ["EWAY", "E-way bill"], ["DUPLICATE", "Duplicates"], ["ANOMALY", "Anomalies"], ["HIGH_VALUE", `High value (> ${compact(comp!.thresholds.high_value)})`]] as const).map(([k, l]) => (
                     <button key={k} onClick={() => setFilter(k)}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold border ${filter === k ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"}`}>{l}</button>

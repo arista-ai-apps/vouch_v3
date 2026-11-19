@@ -199,7 +199,7 @@ export default function BillOfSaleInbox() {
   return (
     <>
       <div className="space-y-6">
-        <div className="flex justify-between items-center bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:flex-row sm:justify-between sm:text-left">
           <div>
             <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Bill of Sale Inbox</h1>
             <p className="text-slate-500 text-sm">Manage and review sales vouchers for this engagement.</p>
@@ -239,8 +239,8 @@ export default function BillOfSaleInbox() {
         </div>
 
         {/* Tabs + Actions Bar */}
-        <div className="flex flex-col gap-3 border-b border-slate-200 pb-1 lg:flex-row lg:items-center lg:justify-between">
-          <div className="scroll-x flex items-center gap-5 sm:gap-6">
+        <div className="flex flex-col items-center gap-3 border-b border-slate-200 pb-3 lg:flex-row lg:items-center lg:justify-between lg:pb-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:gap-x-6 lg:justify-start">
             <button onClick={() => setActiveTab('all')} className={tabClass('all')}>All Bills</button>
             <button onClick={() => setActiveTab('missing_data')} className={tabClass('missing_data')}>
               Missing Data
@@ -262,7 +262,7 @@ export default function BillOfSaleInbox() {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 relative">
+          <div className="relative flex flex-wrap items-center justify-center gap-2 lg:justify-end">
             {activeTab === 'failed' && failedRows.length > 0 && (
               <button
                 onClick={retryAllFailed}
@@ -336,20 +336,20 @@ export default function BillOfSaleInbox() {
           ) : filteredBills.length === 0 ? (
             <div className="audit-card py-12 text-center text-slate-400 italic">{emptyText}</div>
           ) : filteredBills.map((b) => (
-            <div key={b.id} className="audit-card space-y-3">
-              <div className="flex items-start justify-between gap-3">
+            <div key={b.id} className="audit-card space-y-3 text-center">
+              <div className="flex flex-col items-center gap-1">
                 <div className="min-w-0">
                   <p className="font-mono text-xs uppercase text-slate-500">{b.sale_number || b.filename}</p>
                   <p className="mt-0.5 truncate font-bold text-slate-900">{b.buyer_name || '—'}</p>
                 </div>
-                <p className="shrink-0 font-black text-slate-900">{money(b.total_value)}</p>
+                <p className="shrink-0 text-lg font-black text-slate-900">{money(b.total_value)}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
                 <span>{b.sale_date ? new Date(b.sale_date).toLocaleDateString('en-IN') : 'No date'}</span>
                 {b.buyer_gstin && <span className="font-mono">{b.buyer_gstin}</span>}
                 {b.taxable_value ? <span>Taxable {money(b.taxable_value)}</span> : null}
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <div className="flex flex-col items-center gap-3 border-t border-slate-100 pt-3">
                 <div className="min-w-0">
                   {b.match_status ? (
                     <Pill tone={matchTone(b.match_status)}>{matchLabel(b.match_status)}</Pill>

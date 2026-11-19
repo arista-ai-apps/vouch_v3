@@ -8,7 +8,7 @@ export default function ExceptionsPage() {
   return (
     <>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col items-center gap-4 border-b border-border pb-6 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
             <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Exceptions</h1>
             <p className="text-slate-500">Review discrepancies found during the reconciliation process.</p>

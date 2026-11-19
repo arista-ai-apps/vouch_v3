@@ -392,7 +392,7 @@ export default function VoucherInbox() {
   return (
     <>
       <div className="space-y-6">
-        <div className="flex justify-between items-center bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:flex-row sm:justify-between sm:text-left">
           <div>
             <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Voucher Inbox</h1>
             <p className="text-slate-500 text-sm">Manage and review purchase vouchers for this engagement.</p>
@@ -432,8 +432,8 @@ export default function VoucherInbox() {
         </div>
 
         {/* Tabs + Actions Bar */}
-        <div className="flex flex-col gap-3 border-b border-slate-200 pb-1 lg:flex-row lg:items-center lg:justify-between">
-          <div className="scroll-x flex items-center gap-5 sm:gap-6">
+        <div className="flex flex-col items-center gap-3 border-b border-slate-200 pb-3 lg:flex-row lg:items-center lg:justify-between lg:pb-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:gap-x-6 lg:justify-start">
             <button
               onClick={() => setActiveTab('all')}
               className={`shrink-0 whitespace-nowrap text-sm pb-2 px-1 transition-all ${activeTab === 'all' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
@@ -478,7 +478,7 @@ export default function VoucherInbox() {
             </button>
           </div>
           {activeTab === 'all' && (
-            <div className="flex flex-wrap items-center gap-2 relative">
+            <div className="relative flex flex-wrap items-center justify-center gap-2 lg:justify-end">
               <button
                 onClick={handleRefreshReconciliation}
                 disabled={reconciling}
@@ -553,20 +553,20 @@ export default function VoucherInbox() {
             ) : filteredVouchers.length === 0 ? (
               <div className="audit-card py-12 text-center text-slate-400 italic">No vouchers uploaded yet.</div>
             ) : filteredVouchers.map((v) => (
-              <div key={v.id} className="audit-card space-y-3">
-                <div className="flex items-start justify-between gap-3">
+              <div key={v.id} className="audit-card space-y-3 text-center">
+                <div className="flex flex-col items-center gap-1">
                   <div className="min-w-0">
                     <p className="font-mono text-xs uppercase text-slate-500">{v.invoice_number || v.filename}</p>
                     <p className="mt-0.5 truncate font-bold text-slate-900">{v.vendor_name || '—'}</p>
                   </div>
-                  <p className="shrink-0 font-black text-slate-900">{v.total_value ? `₹${v.total_value.toLocaleString('en-IN')}` : '—'}</p>
+                  <p className="shrink-0 text-lg font-black text-slate-900">{v.total_value ? `₹${v.total_value.toLocaleString('en-IN')}` : '—'}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
                   <span>{v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('en-IN') : 'No date'}</span>
                   <span className="font-mono">HSN {!isMissingHsn(v.hsn_code) ? v.hsn_code : <span className="text-rose-500">missing</span>}</span>
                   {v.taxable_value ? <span>Taxable ₹{v.taxable_value.toLocaleString('en-IN')}</span> : null}
                 </div>
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-col items-center gap-3 border-t border-slate-100 pt-3">
                   <div className="min-w-0">
                     {v.match_status ? (
                       <Pill tone={matchTone(v.match_status)}>{matchLabel(v.match_status)}</Pill>
