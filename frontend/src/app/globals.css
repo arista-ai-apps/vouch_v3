@@ -476,20 +476,23 @@ main.custom-scrollbar:hover::-webkit-scrollbar-thumb { background: rgba(10, 15, 
   }
   main table tbody tr:hover { background: var(--card); }
   main table tbody td, main table tbody td:first-child, main table tbody td:last-child {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(84px, 38%) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
     padding: 10px 0;
     text-align: right;
     border-bottom: 1px dashed var(--border);
     white-space: normal;
   }
   main table tbody tr td:last-child { border-bottom: 0; }
+  main table tbody td > * { grid-column: 2; min-width: 0; }
+  main table tbody td:not([data-label]) > *, main table tbody td[data-label=""] > * { grid-column: 1 / -1; }
   main table tbody td::before {
     content: attr(data-label);
-    flex-shrink: 0;
-    max-width: 45%;
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    padding-top: 2px;
     text-align: left;
     font-size: 11px;
     font-weight: 700;
@@ -499,7 +502,7 @@ main.custom-scrollbar:hover::-webkit-scrollbar-thumb { background: rgba(10, 15, 
   }
   main table tbody td:not([data-label])::before, main table tbody td[data-label=""]::before { display: none; }
   /* loading / empty-state rows: a plain centred message, no label */
-  main table tbody td[colspan] { justify-content: center; text-align: center; }
+  main table tbody td[colspan] { display: block; text-align: center; }
   main table tbody td[data-label="#"] { display: none; }
   main table tbody td.text-right { white-space: normal; }
 }
@@ -522,20 +525,23 @@ main.custom-scrollbar:hover::-webkit-scrollbar-thumb { background: rgba(10, 15, 
   }
   main table[data-wide="1"] tbody tr:hover { background: var(--card); }
   main table[data-wide="1"] tbody td, main table[data-wide="1"] tbody td:first-child, main table[data-wide="1"] tbody td:last-child {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(84px, 38%) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
     padding: 10px 0;
     text-align: right;
     border-bottom: 1px dashed var(--border);
     white-space: normal;
   }
   main table[data-wide="1"] tbody tr td:last-child { border-bottom: 0; }
+  main table[data-wide="1"] tbody td > * { grid-column: 2; min-width: 0; }
+  main table[data-wide="1"] tbody td:not([data-label]) > *, main table[data-wide="1"] tbody td[data-label=""] > * { grid-column: 1 / -1; }
   main table[data-wide="1"] tbody td::before {
     content: attr(data-label);
-    flex-shrink: 0;
-    max-width: 45%;
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    padding-top: 2px;
     text-align: left;
     font-size: 11px;
     font-weight: 700;
@@ -545,7 +551,7 @@ main.custom-scrollbar:hover::-webkit-scrollbar-thumb { background: rgba(10, 15, 
   }
   main table[data-wide="1"] tbody td:not([data-label])::before, main table[data-wide="1"] tbody td[data-label=""]::before { display: none; }
   /* loading / empty-state rows: a plain centred message, no label */
-  main table[data-wide="1"] tbody td[colspan] { justify-content: center; text-align: center; }
+  main table[data-wide="1"] tbody td[colspan] { display: block; text-align: center; }
   main table[data-wide="1"] tbody td[data-label="#"] { display: none; }
   main table[data-wide="1"] tbody td.text-right { white-space: normal; }
   main table[data-wide="1"] tbody tr { margin: 0; }
@@ -555,3 +561,42 @@ main.custom-scrollbar:hover::-webkit-scrollbar-thumb { background: rgba(10, 15, 
 /* tables never use italics for data cells, so every table reads the same */
 main table tbody td, main table tbody td * { font-style: normal; }
 main table tbody td.font-serif, main table tbody td .font-serif { font-family: var(--font-sans); }
+
+/* ═══════════════ shared cell styles (see components/table-cells.tsx) ═══════════════ */
+.cell-id { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; letter-spacing: 0.01em; text-transform: uppercase; color: var(--foreground); line-height: 1.35; white-space: nowrap; }
+.cell-name { font-size: 13.5px; font-weight: 700; color: var(--foreground); line-height: 1.35; }
+.cell-sub { font-size: 12.5px; font-weight: 400; color: var(--muted-foreground); line-height: 1.4; margin-top: 2px; }
+.cell-sub.mono { font-family: var(--font-mono); white-space: nowrap; }
+td > .cell-sub:only-child { margin-top: 0; }
+.cell-num { font-size: 13.5px; font-weight: 500; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.35; }
+.cell-num.strong { font-weight: 700; }
+.cell-text { font-size: 13.5px; color: var(--muted-foreground); line-height: 1.45; }
+.cell-text.mono { font-family: var(--font-mono); font-size: 12.5px; color: var(--foreground); white-space: nowrap; }
+.cell-text.wrap { min-width: 160px; }
+.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.row-actions > a, .row-actions > button { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 8px; color: var(--muted-foreground); transition: background 0.15s, color 0.15s; }
+.row-actions > a:hover, .row-actions > button:hover { background: var(--muted); color: var(--foreground); }
+.row-actions > button.danger:hover { background: #fff1f3; color: #e11d48; }
+.row-actions > button:disabled { opacity: 0.4; pointer-events: none; }
+
+/* status pills: one shape, five tones */
+.pill-danger  { background: #fff1f3; color: #be123c; border-color: #ffc6d0; }
+.pill-warning { background: #fff8e6; color: #9a6a00; border-color: #f5dfa0; }
+.pill-success { background: #eaf7f1; color: #1d7a50; border-color: #bfe6d3; }
+.pill-neutral { background: var(--muted); color: var(--muted-foreground); border-color: var(--border); }
+.pill-info    { background: var(--accent); color: var(--accent-foreground); border-color: #facdb9; }
+/* compact primary action inside a table row (Accept, Use this) */
+.row-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--primary); color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; transition: background 0.15s; }
+.row-btn:hover { background: var(--primary-hover); }
+.row-btn:disabled { opacity: 0.5; pointer-events: none; }
+.row-actions > button.row-btn { width: auto; height: 32px; padding: 0 12px; color: #fff; }
+.row-actions > button.row-btn:hover { background: var(--primary-hover); color: #fff; }
+
+@media (max-width: 767px) {
+  main table tbody td .row-actions { justify-content: flex-end; }
+  main table tbody td .cell-id, main table tbody td .cell-sub.mono { white-space: normal; overflow-wrap: anywhere; }
+  main table tbody td .cell-text.wrap { min-width: 0; }
+}
+
+/* in stacked cards a pill keeps its own width, aligned right */
+@media (max-width: 1023px) { main table tbody td > .chip { justify-self: end; } }

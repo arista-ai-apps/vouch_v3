@@ -4,6 +4,7 @@ import { Download, FileText, PieChart, TrendingUp, ShieldCheck, CheckCircle, Ale
 import { useState, useEffect } from 'react';
 import { useEngagement } from '@/lib/engagement';
 
+import { IndexCell, IdCell, PartyCell, NumCell, TextCell, Pill, PillCell, ActionsCell, inr, shortDate, matchTone, matchLabel } from '@/components/table-cells';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
 
@@ -269,27 +270,25 @@ export default function ReportsPage() {
                       <div className="overflow-x-auto">
                         <table className="w-full">
                           <thead>
-                            <tr className="border-b border-slate-100">
-                              <th className="text-left text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Vendor</th>
-                              <th className="text-right text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Invoices</th>
-                              <th className="text-right text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Total Value</th>
-                              <th className="text-right text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Share</th>
+                            <tr>
+                              <th className="audit-table-header">Vendor</th>
+                              <th className="audit-table-header text-right">Invoices</th>
+                              <th className="audit-table-header text-right">Total Value</th>
+                              <th className="audit-table-header text-right">Share</th>
                             </tr>
                           </thead>
                           <tbody>
                             {invSummary.vendor_breakdown.map((v, i) => {
                               const share = invSummary.total_value > 0 ? Math.round((v.total / invSummary.total_value) * 100) : 0;
                               return (
-                                <tr key={i} className="border-b border-slate-50 hover:bg-slate-50 transition-colors">
-                                  <td className="py-2 font-semibold text-slate-700">{v.vendor}</td>
-                                  <td className="py-2 text-right text-slate-500 font-mono">{v.count}</td>
-                                  <td className="py-2 text-right font-bold text-slate-800">{fmt(v.total)}</td>
-                                  <td className="py-2 text-right">
+                                <tr key={i}>
+                                  <PartyCell name={v.vendor} />
+                                  <NumCell value={v.count} />
+                                  <NumCell strong value={fmt(v.total)} />
+                                  <td className="audit-table-cell text-right">
                                     <div className="flex items-center justify-end gap-2">
-                                      <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                        <div className="h-full bg-blue-400 rounded-full" style={{ width: `${share}%` }} />
-                                      </div>
-                                      <span className="text-[10px] font-bold text-slate-400 w-8 text-right">{share}%</span>
+                                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-500" style={{ width: `${share}%` }} /></div>
+                                      <span className="cell-sub w-9 text-right" style={{ marginTop: 0 }}>{share}%</span>
                                     </div>
                                   </td>
                                 </tr>
@@ -478,27 +477,25 @@ export default function ReportsPage() {
                         <div className="overflow-x-auto">
                           <table className="w-full">
                             <thead>
-                              <tr className="border-b border-slate-100">
-                                <th className="text-left text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Buyer</th>
-                                <th className="text-right text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Bills</th>
-                                <th className="text-right text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Total Value</th>
-                                <th className="text-right text-[10px] uppercase font-black text-slate-400 tracking-widest pb-2">Share</th>
+                              <tr>
+                                <th className="audit-table-header">Buyer</th>
+                                <th className="audit-table-header text-right">Bills</th>
+                                <th className="audit-table-header text-right">Total Value</th>
+                                <th className="audit-table-header text-right">Share</th>
                               </tr>
                             </thead>
                             <tbody>
                               {bosSummary.buyer_breakdown.map((b, i) => {
                                 const share = bosSummary.total_value > 0 ? Math.round((b.total / bosSummary.total_value) * 100) : 0;
                                 return (
-                                  <tr key={i} className="border-b border-slate-50 hover:bg-slate-50 transition-colors">
-                                    <td className="py-2 font-semibold text-slate-700">{b.buyer}</td>
-                                    <td className="py-2 text-right text-slate-500 font-mono">{b.count}</td>
-                                    <td className="py-2 text-right font-bold text-slate-800">{fmt(b.total)}</td>
-                                    <td className="py-2 text-right">
+                                  <tr key={i}>
+                                    <PartyCell name={b.buyer} />
+                                    <NumCell value={b.count} />
+                                    <NumCell strong value={fmt(b.total)} />
+                                    <td className="audit-table-cell text-right">
                                       <div className="flex items-center justify-end gap-2">
-                                        <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                          <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${share}%` }} />
-                                        </div>
-                                        <span className="text-[10px] font-bold text-slate-400 w-8 text-right">{share}%</span>
+                                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share}%` }} /></div>
+                                        <span className="cell-sub w-9 text-right" style={{ marginTop: 0 }}>{share}%</span>
                                       </div>
                                     </td>
                                   </tr>

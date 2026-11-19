@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 
+import { IndexCell, IdCell, PartyCell, NumCell, TextCell, Pill, PillCell, ActionsCell, inr, shortDate, matchTone, matchLabel } from '@/components/table-cells';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
 
@@ -289,31 +290,21 @@ export default function UploadsPortal() {
                         </div>
                     ) : (
                         <table className="w-full">
-                            <thead className="sticky top-0 bg-white z-10 shadow-sm">
+                            <thead>
                                 <tr>
-                                    <th className="px-4 py-3 text-left font-black text-slate-400 uppercase tracking-widest bg-slate-50 border-b border-slate-100">#</th>
-                                    <th className="px-4 py-3 text-left font-black text-slate-800 uppercase tracking-widest bg-slate-50 border-b border-slate-100">Invoice No</th>
-                                    <th className="px-4 py-3 text-left font-black text-slate-800 uppercase tracking-widest bg-slate-50 border-b border-slate-100">Date</th>
-                                    <th className="px-4 py-3 text-left font-black text-slate-800 uppercase tracking-widest bg-slate-50 border-b border-slate-100">Name</th>
-                                    <th className="px-4 py-3 text-left font-black text-slate-800 uppercase tracking-widest bg-slate-50 border-b border-slate-100">GSTIN</th>
-                                    <th className="px-4 py-3 text-right font-black text-slate-800 uppercase tracking-widest bg-slate-50 border-b border-slate-100">Total Value</th>
+                                    <th className="audit-table-header text-center">#</th>
+                                    <th className="audit-table-header">Invoice</th>
+                                    <th className="audit-table-header">Party</th>
+                                    <th className="audit-table-header text-right">Total</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {viewerRows.map((row, i) => (
-                                    <tr key={row.id} className="border-b border-slate-50 last:border-0 hover:bg-blue-50/30 transition-colors">
-                                        <td className="px-4 py-3 text-slate-400 font-mono italic">{i + 1}</td>
-                                        <td className="px-4 py-3 font-bold text-slate-700 font-mono tracking-tighter">{row.invoice_number || row.sale_number || "—"}</td>
-                                        <td className="px-4 py-3 font-bold text-slate-500">
-                                            {row.invoice_date || row.sale_date ? new Date(row.invoice_date || row.sale_date).toLocaleDateString('en-IN') : "—"}
-                                        </td>
-                                        <td className="px-4 py-3 font-black text-slate-800">{row.vendor_name || row.buyer_name || "—"}</td>
-                                        <td className="px-4 py-3 font-mono text-slate-500 tracking-tight text-[10px] uppercase">
-                                            {row.vendor_gstin || row.buyer_gstin || "—"}
-                                        </td>
-                                        <td className="px-4 py-3 text-right font-black text-blue-600 bg-slate-50/30">
-                                            {row.total_value ? `₹${row.total_value.toLocaleString('en-IN')}` : "—"}
-                                        </td>
+                                    <tr key={row.id}>
+                                        <IndexCell n={i + 1} />
+                                        <IdCell id={row.invoice_number || row.sale_number} sub={shortDate(row.invoice_date || row.sale_date) || 'No date'} />
+                                        <PartyCell name={row.vendor_name || row.buyer_name} sub={row.vendor_gstin || row.buyer_gstin} />
+                                        <NumCell strong value={inr(row.total_value)} />
                                     </tr>
                                 ))}
                             </tbody>

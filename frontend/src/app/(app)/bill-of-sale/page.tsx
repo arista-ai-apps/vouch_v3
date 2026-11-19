@@ -1,8 +1,9 @@
 "use client";
 
 import { Upload, CheckCircle, AlertCircle, Loader2, Eye, Trash2, X, RefreshCw, Settings, Check } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 
+import { IndexCell, IdCell, PartyCell, NumCell, TextCell, Pill, PillCell, ActionsCell, inr, shortDate, matchTone, matchLabel } from '@/components/table-cells';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
 
@@ -170,6 +171,30 @@ export default function BillOfSaleInbox() {
     activeTab === 'not_in_register' ? 'Every bill of sale is matched with the sales register.' :
     activeTab === 'failed' ? 'No failed extractions.' : 'No bills of sale uploaded yet.';
 
+  // ─── Table columns (driven by the column manager) ───────────────────────────
+  const vc = visibleColumns;
+  const gstOf = (b: any) => (b.cgst || 0) + (b.sgst || 0) + (b.igst || 0);
+  const tableCols: { id: string; label: string; right?: boolean; cell: (b: any) => React.ReactNode }[] = ([
+    { id: 'sale_number', label: 'Sale', show: vc.has('sale_number'), cell: (b: any) => <IdCell id={b.sale_number} sub={vc.has('sale_date') ? (shortDate(b.sale_date) || 'No date') : undefined} /> },
+    { id: 'sale_date', label: 'Date', show: vc.has('sale_date') && !vc.has('sale_number'), cell: (b: any) => <TextCell>{shortDate(b.sale_date) || '—'}</TextCell> },
+    { id: 'buyer_name', label: 'Buyer', show: vc.has('buyer_name'), cell: (b: any) => <PartyCell name={b.buyer_name} sub={vc.has('buyer_gstin') ? b.buyer_gstin : undefined} /> },
+    { id: 'buyer_gstin', label: 'Buyer GSTIN', show: vc.has('buyer_gstin') && !vc.has('buyer_name'), cell: (b: any) => <TextCell mono>{b.buyer_gstin || '—'}</TextCell> },
+    { id: 'taxable_val', label: 'Taxable', right: true, show: vc.has('taxable_val'), cell: (b: any) => <NumCell value={inr(b.taxable_value)} sub={vc.has('gst_total') && gstOf(b) > 0 ? `GST ${inr(gstOf(b))}` : undefined} /> },
+    { id: 'gst_total', label: 'GST', right: true, show: vc.has('gst_total') && !vc.has('taxable_val'), cell: (b: any) => <NumCell value={gstOf(b) ? inr(gstOf(b)) : '—'} /> },
+    { id: 'cgst', label: 'CGST', right: true, show: vc.has('cgst'), cell: (b: any) => <NumCell value={b.cgst ? inr(b.cgst) : '—'} /> },
+    { id: 'sgst', label: 'SGST', right: true, show: vc.has('sgst'), cell: (b: any) => <NumCell value={b.sgst ? inr(b.sgst) : '—'} /> },
+    { id: 'igst', label: 'IGST', right: true, show: vc.has('igst'), cell: (b: any) => <NumCell value={b.igst ? inr(b.igst) : '—'} /> },
+    { id: 'total_value', label: 'Grand Total', right: true, show: vc.has('total_value'), cell: (b: any) => <NumCell strong value={inr(b.total_value)} /> },
+    {
+      id: 'match_status', label: 'Match Status', show: vc.has('match_status'),
+      cell: (b: any) => b.match_status
+        ? <PillCell tone={matchTone(b.match_status)} icon={b.match_status === 'matched' ? <CheckCircle size={11} /> : <AlertCircle size={11} />}>{matchLabel(b.match_status)}</PillCell>
+        : b.status === 'failed'
+          ? <PillCell tone="danger" icon={<AlertCircle size={11} />}>Extraction failed</PillCell>
+          : <PillCell tone="neutral" icon={<Loader2 size={11} className="animate-spin" />}>Processing</PillCell>,
+    },
+  ] as any[]).filter((c) => c.show);
+
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
     <>
@@ -327,11 +352,11 @@ export default function BillOfSaleInbox() {
               <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                 <div className="min-w-0">
                   {b.match_status ? (
-                    <span className={`text-[10px] font-black uppercase tracking-tight ${b.match_status === 'matched' ? 'text-emerald-600' : 'text-rose-600'}`}>{b.match_status.replace(/_/g, ' ')}</span>
+                    <Pill tone={matchTone(b.match_status)}>{matchLabel(b.match_status)}</Pill>
                   ) : b.status === 'failed' ? (
-                    <span className="text-[10px] font-black uppercase tracking-tight text-rose-600">Extraction failed</span>
+                    <Pill tone="danger">Extraction failed</Pill>
                   ) : (
-                    <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase italic text-slate-400"><Loader2 size={10} className="animate-spin" /> Processing...</span>
+                    <Pill tone="neutral" icon={<Loader2 size={11} className="animate-spin" />}>Processing</Pill>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -345,119 +370,37 @@ export default function BillOfSaleInbox() {
         </div>
 
         {/* tablet / desktop: full table */}
-        <div className="hidden xl:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+        <div className="hidden xl:block audit-card p-0 overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200">
-                <th className="audit-table-header text-center w-10">#</th>
-                {visibleColumns.has('sale_number') && <th className="audit-table-header">Sale Number</th>}
-                {visibleColumns.has('sale_date') && <th className="audit-table-header">Sale Date</th>}
-                {visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer Name</th>}
-                {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer GSTIN</th>}
-                {visibleColumns.has('taxable_val') && <th className="audit-table-header text-right">Taxable Val</th>}
-                {visibleColumns.has('gst_total') && <th className="audit-table-header text-right">GST Amt</th>}
-                {visibleColumns.has('cgst') && <th className="audit-table-header text-right">CGST Amt</th>}
-                {visibleColumns.has('sgst') && <th className="audit-table-header text-right">SGST Amt</th>}
-                {visibleColumns.has('igst') && <th className="audit-table-header text-right">IGST Amt</th>}
-                {visibleColumns.has('total_value') && <th className="audit-table-header text-right">Grand Total</th>}
-                {visibleColumns.has('match_status') && <th className="audit-table-header text-right">Match Status</th>}
+              <tr>
+                <th className="audit-table-header text-center">#</th>
+                {tableCols.map(c => <th key={c.id} className={`audit-table-header${c.right ? ' text-right' : ''}`}>{c.label}</th>)}
                 <th className="audit-table-header text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={visibleCount} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></td></tr>
+                <tr><td colSpan={tableCols.length + 2} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></td></tr>
               ) : filteredBills.length === 0 ? (
-                <tr><td colSpan={visibleCount} className="py-20 text-center text-slate-400 italic font-medium text-sm">{emptyText}</td></tr>
+                <tr><td colSpan={tableCols.length + 2} className="py-20 text-center text-slate-400 font-medium text-sm">{emptyText}</td></tr>
               ) : filteredBills.map((b, i) => (
-                <tr key={b.id} className="hover:bg-blue-50/30 group transition-colors border-b border-slate-100 last:border-0">
-                  <td className="audit-table-cell text-center text-slate-400 font-mono">{i + 1}</td>
-
-                  {visibleColumns.has('sale_number') && (
-                    <td className="audit-table-cell font-mono text-slate-600 uppercase">{b.sale_number || '—'}</td>
-                  )}
-                  {visibleColumns.has('sale_date') && (
-                    <td className="audit-table-cell text-slate-500">
-                      {b.sale_date ? new Date(b.sale_date).toLocaleDateString('en-IN') : '—'}
-                    </td>
-                  )}
-                  {visibleColumns.has('buyer_name') && (
-                    <td className="audit-table-cell">
-                      <p className="font-bold text-slate-800">{b.buyer_name || '—'}</p>
-                      {visibleColumns.has('buyer_gstin') && b.buyer_gstin && <p className="mt-0.5 font-mono text-slate-500">{b.buyer_gstin}</p>}
-                    </td>
-                  )}
-                  {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && (
-                    <td className="audit-table-cell font-mono text-[10px] text-slate-500">{b.buyer_gstin || '—'}</td>
-                  )}
-                  {visibleColumns.has('taxable_val') && (
-                    <td className="audit-table-cell text-right font-medium text-slate-600">{money(b.taxable_value)}</td>
-                  )}
-                  {visibleColumns.has('gst_total') && (
-                    <td className="audit-table-cell text-right text-slate-600">{money((b.cgst || 0) + (b.sgst || 0) + (b.igst || 0))}</td>
-                  )}
-                  {visibleColumns.has('cgst') && (
-                    <td className="audit-table-cell text-right text-slate-500">{money(b.cgst)}</td>
-                  )}
-                  {visibleColumns.has('sgst') && (
-                    <td className="audit-table-cell text-right text-slate-500">{money(b.sgst)}</td>
-                  )}
-                  {visibleColumns.has('igst') && (
-                    <td className="audit-table-cell text-right text-slate-500">{money(b.igst)}</td>
-                  )}
-                  {visibleColumns.has('total_value') && (
-                    <td className="audit-table-cell text-right font-black text-slate-900">{money(b.total_value)}</td>
-                  )}
-
-                  {visibleColumns.has('match_status') && (
-                    <td className="audit-table-cell text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        {b.match_status ? (
-                          <div className="flex items-center gap-1.5">
-                            {b.match_status === 'matched'
-                              ? <CheckCircle size={12} className="text-emerald-500" />
-                              : <AlertCircle size={12} className="text-rose-500" />}
-                            <span className={`text-[9px] font-black uppercase tracking-tighter ${b.match_status === 'matched' ? 'text-emerald-600' : 'text-rose-600'}`}>
-                              {b.match_status.replace(/_/g, ' ')}
-                            </span>
-                          </div>
-                        ) : b.status === 'failed' ? (
-                          <div className="flex items-center gap-1.5 text-rose-600 animate-pulse">
-                            <AlertCircle size={12} />
-                            <span className="text-[9px] font-black uppercase tracking-tighter">Extraction Failed</span>
-                          </div>
-                        ) : (
-                          <span className="text-[9px] font-bold text-slate-400 uppercase italic flex items-center gap-1.5">
-                            <Loader2 size={10} className="animate-spin" /> Processing...
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  )}
-
-                  <td className="audit-table-cell text-right">
+                <tr key={b.id}>
+                  <IndexCell n={i + 1} />
+                  {tableCols.map(c => <Fragment key={c.id}>{c.cell(b)}</Fragment>)}
+                  <ActionsCell>
                     {(reconciling || reprocessingIds.has(b.id)) ? (
-                      <div className="flex items-center justify-end gap-2 text-blue-600 animate-pulse">
-                        <Loader2 size={12} className="animate-spin" />
-                        <span className="text-[10px] font-black uppercase tracking-tighter">
-                          {reprocessingIds.has(b.id) ? 'Processing...' : 'Reconciling...'}
-                        </span>
-                      </div>
+                      <span className="flex items-center gap-2 text-xs font-bold text-blue-600">
+                        <Loader2 size={14} className="animate-spin" /> {reprocessingIds.has(b.id) ? 'Processing…' : 'Reconciling…'}
+                      </span>
                     ) : (
-                      <div className="flex items-center justify-end gap-2">
-                        <a href={`${BACKEND_URL}/storage/${engagementId}/bills_of_sale/${b.filename}`} target="_blank"
-                          className="p-1.5 rounded hover:bg-slate-200 text-slate-600" title="View PDF"><Eye size={14} /></a>
-                        <button onClick={() => handleReprocess(b.id)}
-                          className="p-1.5 rounded hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors" title="Reprocess">
-                          <RefreshCw size={14} />
-                        </button>
-                        <button onClick={() => setFileToDelete(b.id)}
-                          className="p-1.5 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors" title="Delete">
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
+                      <>
+                        <a href={`${BACKEND_URL}/storage/${engagementId}/bills_of_sale/${b.filename}`} target="_blank" title="View PDF"><Eye size={16} /></a>
+                        <button onClick={() => handleReprocess(b.id)} title="Reprocess"><RefreshCw size={16} /></button>
+                        <button className="danger" onClick={() => setFileToDelete(b.id)} title="Delete"><Trash2 size={16} /></button>
+                      </>
                     )}
-                  </td>
+                  </ActionsCell>
                 </tr>
               ))}
             </tbody>

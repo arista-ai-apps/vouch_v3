@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, RefreshCw, ShieldAlert, Truck, Copy, Landmark, TrendingUp, Tags } from "lucide-react";
+import { Loader2, RefreshCw, ShieldAlert, Truck, Copy, Landmark, TrendingUp, Tags, AlertCircle, CheckCircle } from "lucide-react";
+import { IdCell, PartyCell, NumCell, TextCell, PillCell, shortDate, inr } from "@/components/table-cells";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
@@ -37,7 +38,6 @@ interface Trends {
   undated: { purchases: number; sales: number };
 }
 
-const inr = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 const compact = (n: number) =>
   Math.abs(n) >= 1e7 ? `₹${(n / 1e7).toFixed(2)} Cr` : Math.abs(n) >= 1e5 ? `₹${(n / 1e5).toFixed(2)} L` : inr(n);
 
@@ -218,24 +218,38 @@ export default function InsightsPage() {
                 <div className="audit-card p-0 overflow-x-auto">
                   <table className="w-full">
                     <thead><tr>
-                      {["Invoice", "Vendor", "Category", "Value", "ITC", "E-way", "Findings"].map((h) => <th key={h} className="audit-table-header">{h}</th>)}
+                      <th className="audit-table-header">Invoice</th>
+                      <th className="audit-table-header">Vendor</th>
+                      <th className="audit-table-header">Category</th>
+                      <th className="audit-table-header text-right">Value</th>
+                      <th className="audit-table-header">ITC</th>
+                      <th className="audit-table-header">e-Way</th>
+                      <th className="audit-table-header">Findings</th>
                     </tr></thead>
                     <tbody>
-                      {rows.length === 0 && <tr><td colSpan={7} className="audit-table-cell text-center text-slate-400 py-10">No invoices match this filter.</td></tr>}
+                      {rows.length === 0 && <tr><td colSpan={7} className="py-16 text-center text-slate-400 font-medium text-sm">No invoices match this filter.</td></tr>}
                       {rows.map((r) => (
-                        <tr key={r.invoice_id} className="align-top hover:bg-slate-50">
-                          <td className="audit-table-cell"><p className="font-bold text-slate-800">{r.invoice_number || "—"}</p><p className="text-slate-400">{r.invoice_date?.slice(0, 10)}</p></td>
-                          <td className="audit-table-cell">{r.vendor_name || "—"}</td>
-                          <td className="audit-table-cell">{r.category}</td>
-                          <td className="audit-table-cell font-mono">{inr(r.total_value)}</td>
-                          <td className="audit-table-cell">{itcBadge(r.itc_status)}</td>
-                          <td className="audit-table-cell">{ewayBadge(r.eway_status)}</td>
-                          <td className="audit-table-cell space-y-1 min-w-[180px]">
-                            {r.itc_reason && r.flags.includes("ITC") && <p className="text-amber-700"><b>ITC:</b> {r.itc_reason}</p>}
-                            {r.eway_status === "MISSING" && <p className="text-rose-700"><b>E-way:</b> {r.eway_required_reason} No e-way bill number found.</p>}
-                            {r.duplicate_reason && <p className="text-rose-700 flex gap-1"><Copy size={12} className="mt-0.5 shrink-0" /> {r.duplicate_reason}</p>}
-                            {r.anomalies.map((a, i) => <p key={i} className="text-amber-700">{a}</p>)}
-                            {r.flags.includes("HIGH_VALUE") && <p className="text-slate-600"><Truck size={12} className="inline mr-1" />Large-value transaction ({inr(r.total_value)}).</p>}
+                        <tr key={r.invoice_id}>
+                          <IdCell id={r.invoice_number} sub={shortDate(r.invoice_date)} />
+                          <PartyCell name={r.vendor_name} />
+                          <TextCell>{r.category}</TextCell>
+                          <NumCell strong value={inr(r.total_value)} />
+                          <PillCell
+                            tone={r.itc_status === "INELIGIBLE_REVIEW" ? "danger" : r.itc_status === "REVIEW" ? "warning" : r.itc_status === "NO_ITC" ? "neutral" : "success"}
+                          >
+                            {r.itc_status === "INELIGIBLE_REVIEW" ? "Likely blocked" : r.itc_status === "REVIEW" ? "Review" : r.itc_status === "NO_ITC" ? "No GST" : "Eligible"}
+                          </PillCell>
+                          <PillCell tone={r.eway_status === "MISSING" ? "danger" : r.eway_status === "PRESENT" ? "success" : "neutral"}>
+                            {r.eway_status === "MISSING" ? "Missing" : r.eway_status === "PRESENT" ? "Present" : "Not required"}
+                          </PillCell>
+                          <td className="audit-table-cell">
+                            <div className="cell-text wrap space-y-1">
+                              {r.itc_reason && r.flags.includes("ITC") && <p><b className="cell-name">ITC: </b>{r.itc_reason}</p>}
+                              {r.eway_status === "MISSING" && <p><b className="cell-name">e-Way: </b>{r.eway_required_reason} No e-way bill number found.</p>}
+                              {r.duplicate_reason && <p><b className="cell-name">Duplicate: </b>{r.duplicate_reason}</p>}
+                              {r.anomalies.map((a, i) => <p key={i}><b className="cell-name">Anomaly: </b>{a}</p>)}
+                              {r.flags.includes("HIGH_VALUE") && <p><b className="cell-name">High value: </b>Large transaction ({inr(r.total_value)}).</p>}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -251,19 +265,28 @@ export default function InsightsPage() {
                   Aggregated per vendor per financial year. The invoices don't show whether TDS was actually deducted — verify against books/26Q. 194Q applies only if the buyer's turnover exceeded ₹10 crore in the preceding year.
                 </div>
                 <table className="w-full">
-                  <thead><tr>{["Vendor", "FY", "Section", "Aggregate value", "Threshold", "Indicative TDS", "Basis", "Status"].map((h) => <th key={h} className="audit-table-header">{h}</th>)}</tr></thead>
+                  <thead><tr>
+                    <th className="audit-table-header">Vendor</th>
+                    <th className="audit-table-header">FY</th>
+                    <th className="audit-table-header">Section</th>
+                    <th className="audit-table-header text-right">Aggregate</th>
+                    <th className="audit-table-header text-right">Threshold</th>
+                    <th className="audit-table-header text-right">Indicative TDS</th>
+                    <th className="audit-table-header">Basis</th>
+                    <th className="audit-table-header">Status</th>
+                  </tr></thead>
                   <tbody>
-                    {comp!.tds.length === 0 && <tr><td colSpan={8} className="audit-table-cell text-center text-slate-400 py-10">No vendor crosses a TDS threshold yet.</td></tr>}
+                    {comp!.tds.length === 0 && <tr><td colSpan={8} className="py-16 text-center text-slate-400 font-medium text-sm">No vendor crosses a TDS threshold yet.</td></tr>}
                     {comp!.tds.map((t, i) => (
-                      <tr key={i} className="align-top hover:bg-slate-50">
-                        <td className="audit-table-cell"><p className="font-bold">{t.vendor_name}</p><p className="text-slate-400 font-mono">{t.vendor_gstin}</p></td>
-                        <td className="audit-table-cell">{t.fy}</td>
-                        <td className="audit-table-cell"><Badge tone="blue">{t.section}</Badge></td>
-                        <td className="audit-table-cell font-mono">{inr(t.aggregate_value)}</td>
-                        <td className="audit-table-cell font-mono">{inr(t.threshold)}</td>
-                        <td className="audit-table-cell font-mono">{inr(t.indicative_tds)}</td>
-                        <td className="audit-table-cell min-w-[160px] text-slate-600">{t.basis}</td>
-                        <td className="audit-table-cell">{t.status === "WATCH" ? <Badge tone="slate">Watch</Badge> : <Badge tone="amber">Verify deduction</Badge>}</td>
+                      <tr key={i}>
+                        <PartyCell name={t.vendor_name} sub={t.vendor_gstin} />
+                        <TextCell>{t.fy}</TextCell>
+                        <PillCell tone="info">{t.section}</PillCell>
+                        <NumCell value={inr(t.aggregate_value)} />
+                        <NumCell value={inr(t.threshold)} />
+                        <NumCell strong value={inr(t.indicative_tds)} />
+                        <TextCell wrap>{t.basis}</TextCell>
+                        <PillCell tone={t.status === "WATCH" ? "neutral" : "warning"}>{t.status === "WATCH" ? "Watch" : "Verify deduction"}</PillCell>
                       </tr>
                     ))}
                   </tbody>
@@ -305,20 +328,28 @@ export default function InsightsPage() {
                 {trends.months.length > 0 && (
                   <div className="audit-card p-0 overflow-x-auto">
                     <table className="w-full">
-                      <thead><tr>{["Month", "Purchases", "MoM", "Sales", "MoM", "Input GST", "Output GST", "Net GST payable"].map((h) => <th key={h} className="audit-table-header">{h}</th>)}</tr></thead>
+                      <thead><tr>
+                        <th className="audit-table-header">Month</th>
+                        <th className="audit-table-header text-right">Purchases</th>
+                        <th className="audit-table-header text-right">Sales</th>
+                        <th className="audit-table-header text-right">Input GST</th>
+                        <th className="audit-table-header text-right">Output GST</th>
+                        <th className="audit-table-header text-right">Net GST payable</th>
+                      </tr></thead>
                       <tbody>
-                        {trends.months.map((m) => (
-                          <tr key={m.month} className="hover:bg-slate-50">
-                            <td className="audit-table-cell font-bold">{m.label}</td>
-                            <td className="audit-table-cell font-mono">{inr(m.purchase_total)}</td>
-                            <td className="audit-table-cell">{m.purchase_mom_pct === null ? "—" : `${m.purchase_mom_pct > 0 ? "+" : ""}${m.purchase_mom_pct}%`}</td>
-                            <td className="audit-table-cell font-mono">{inr(m.sales_total)}</td>
-                            <td className="audit-table-cell">{m.sales_mom_pct === null ? "—" : `${m.sales_mom_pct > 0 ? "+" : ""}${m.sales_mom_pct}%`}</td>
-                            <td className="audit-table-cell font-mono">{inr(m.input_gst)}</td>
-                            <td className="audit-table-cell font-mono">{inr(m.output_gst)}</td>
-                            <td className={`audit-table-cell font-mono font-bold ${m.net_gst_payable < 0 ? "text-emerald-600" : "text-slate-800"}`}>{inr(m.net_gst_payable)}</td>
-                          </tr>
-                        ))}
+                        {trends.months.map((m) => {
+                          const pct = (v: number | null) => (v === null ? undefined : `${v > 0 ? "+" : ""}${v}% MoM`);
+                          return (
+                            <tr key={m.month}>
+                              <td className="audit-table-cell"><p className="cell-name">{m.label}</p></td>
+                              <NumCell value={inr(m.purchase_total)} sub={pct(m.purchase_mom_pct)} />
+                              <NumCell value={inr(m.sales_total)} sub={pct(m.sales_mom_pct)} />
+                              <NumCell value={inr(m.input_gst)} />
+                              <NumCell value={inr(m.output_gst)} />
+                              <NumCell strong value={inr(m.net_gst_payable)} />
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>

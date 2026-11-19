@@ -1,7 +1,8 @@
 "use client";
 
 import { Upload, CheckCircle, AlertCircle, Loader2, Eye, Trash2, X, RefreshCw, Sparkles, ThumbsUp, ChevronDown, ChevronUp, Settings, Check } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
+import { IndexCell, IdCell, PartyCell, NumCell, TextCell, Pill, PillCell, ActionsCell, inr, shortDate, matchTone, matchLabel } from '@/components/table-cells';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
@@ -351,6 +352,42 @@ export default function VoucherInbox() {
   const filteredVouchers = vouchers.filter(v => activeTab === 'all' || isMissingHsn(v.hsn_code));
   const missingHsnCount = vouchers.filter(v => v.status === 'extracted' && isMissingHsn(v.hsn_code)).length;
 
+  // ─── Main table columns (driven by the column manager) ───────────────────────
+  const vc = visibleColumns;
+  const gstOf = (v: any) => (v.cgst || 0) + (v.sgst || 0) + (v.igst || 0);
+  const tableCols: { id: string; label: string; right?: boolean; show?: boolean; cell: (v: any) => React.ReactNode }[] = [
+    { id: 'inv_number', label: 'Invoice', show: vc.has('inv_number'), cell: (v: any) => <IdCell id={v.invoice_number} sub={vc.has('inv_date') ? (shortDate(v.invoice_date) || 'No date') : undefined} /> },
+    { id: 'inv_date', label: 'Date', show: vc.has('inv_date') && !vc.has('inv_number'), cell: (v: any) => <TextCell>{shortDate(v.invoice_date) || '—'}</TextCell> },
+    { id: 'hsn', label: 'HSN', show: vc.has('hsn'), cell: (v: any) => !isMissingHsn(v.hsn_code) ? <TextCell mono>{v.hsn_code}</TextCell> : <PillCell tone="danger">Missing</PillCell> },
+    { id: 'vendor_name', label: 'Vendor', show: vc.has('vendor_name'), cell: (v: any) => <PartyCell name={v.vendor_name} sub={vc.has('vendor_gstin') ? v.vendor_gstin : undefined} /> },
+    { id: 'vendor_gstin', label: 'Vendor GSTIN', show: vc.has('vendor_gstin') && !vc.has('vendor_name'), cell: (v: any) => <TextCell mono>{v.vendor_gstin || '—'}</TextCell> },
+    { id: 'buyer_name', label: 'Buyer', show: vc.has('buyer_name'), cell: (v: any) => <PartyCell name={v.buyer_name} sub={vc.has('buyer_gstin') ? v.buyer_gstin : undefined} /> },
+    { id: 'buyer_gstin', label: 'Buyer GSTIN', show: vc.has('buyer_gstin') && !vc.has('buyer_name'), cell: (v: any) => <TextCell mono>{v.buyer_gstin || '—'}</TextCell> },
+    { id: 'shipping_address', label: 'Shipping Address', show: vc.has('shipping_address'), cell: (v: any) => <TextCell wrap>{v.shipping_address || '—'}</TextCell> },
+    { id: 'billing_address', label: 'Billing Address', show: vc.has('billing_address'), cell: (v: any) => <TextCell wrap>{v.billing_address || '—'}</TextCell> },
+    { id: 'place_of_supply', label: 'Place of Supply', show: vc.has('place_of_supply'), cell: (v: any) => <TextCell>{v.place_of_supply || '—'}</TextCell> },
+    { id: 'eway_bill_no', label: 'e-Way Bill', show: vc.has('eway_bill_no'), cell: (v: any) => <TextCell mono>{v.eway_bill_no || '—'}</TextCell> },
+    { id: 'description_of_goods', label: 'Item Description', show: vc.has('description_of_goods'), cell: (v: any) => <TextCell wrap>{v.description_of_goods || '—'}</TextCell> },
+    { id: 'taxable_val', label: 'Taxable', right: true, show: vc.has('taxable_val'), cell: (v: any) => <NumCell value={inr(v.taxable_value)} sub={vc.has('gst_total') && gstOf(v) > 0 ? `GST ${inr(gstOf(v))}` : undefined} /> },
+    { id: 'gst_total', label: 'GST', right: true, show: vc.has('gst_total') && !vc.has('taxable_val'), cell: (v: any) => <NumCell value={gstOf(v) ? inr(gstOf(v)) : '—'} /> },
+    { id: 'discount', label: 'Discount', right: true, show: vc.has('discount'), cell: (v: any) => <NumCell value={v.discount ? `-${inr(v.discount)}` : '—'} /> },
+    { id: 'cgst_rate', label: 'CGST %', right: true, show: vc.has('cgst_rate'), cell: (v: any) => <NumCell value={v.cgst_rate ? `${v.cgst_rate}%` : '—'} /> },
+    { id: 'sgst_rate', label: 'SGST %', right: true, show: vc.has('sgst_rate'), cell: (v: any) => <NumCell value={v.sgst_rate ? `${v.sgst_rate}%` : '—'} /> },
+    { id: 'igst_rate', label: 'IGST %', right: true, show: vc.has('igst_rate'), cell: (v: any) => <NumCell value={v.igst_rate ? `${v.igst_rate}%` : '—'} /> },
+    { id: 'cgst', label: 'CGST', right: true, show: vc.has('cgst'), cell: (v: any) => <NumCell value={v.cgst ? inr(v.cgst) : '—'} /> },
+    { id: 'sgst', label: 'SGST', right: true, show: vc.has('sgst'), cell: (v: any) => <NumCell value={v.sgst ? inr(v.sgst) : '—'} /> },
+    { id: 'igst', label: 'IGST', right: true, show: vc.has('igst'), cell: (v: any) => <NumCell value={v.igst ? inr(v.igst) : '—'} /> },
+    { id: 'total_value', label: 'Grand Total', right: true, show: vc.has('total_value'), cell: (v: any) => <NumCell strong value={inr(v.total_value)} /> },
+    {
+      id: 'match_status', label: 'Match Status', show: vc.has('match_status'),
+      cell: (v: any) => v.match_status
+        ? <PillCell tone={matchTone(v.match_status)} icon={v.match_status === 'matched' ? <CheckCircle size={11} /> : <AlertCircle size={11} />}>{matchLabel(v.match_status)}</PillCell>
+        : v.status === 'failed'
+          ? <PillCell tone="danger" icon={<AlertCircle size={11} />}>Extraction failed</PillCell>
+          : <PillCell tone="neutral" icon={<Loader2 size={11} className="animate-spin" />}>Processing</PillCell>,
+    },
+  ].filter((c: any) => c.show);
+
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
     <>
@@ -532,13 +569,11 @@ export default function VoucherInbox() {
                 <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <div className="min-w-0">
                     {v.match_status ? (
-                      <span className={`text-[10px] font-black uppercase tracking-tight ${v.match_status === 'matched' ? 'text-emerald-600' : v.match_status?.includes('itc_review') ? 'text-amber-600' : 'text-rose-600'}`}>
-                        {v.match_status?.replace(/_/g, ' ').replace('itc review', '(ITC Review)')}
-                      </span>
+                      <Pill tone={matchTone(v.match_status)}>{matchLabel(v.match_status)}</Pill>
                     ) : v.status === 'failed' ? (
-                      <span className="text-[10px] font-black uppercase tracking-tight text-rose-600">Extraction failed</span>
+                      <Pill tone="danger">Extraction failed</Pill>
                     ) : (
-                      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase italic text-slate-400"><Loader2 size={10} className="animate-spin" /> Processing...</span>
+                      <Pill tone="neutral" icon={<Loader2 size={11} className="animate-spin" />}>Processing</Pill>
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
@@ -551,206 +586,37 @@ export default function VoucherInbox() {
             ))}
           </div>
           {/* tablet / desktop: full table */}
-          <div className="hidden xl:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+          <div className="hidden xl:block audit-card p-0 overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="audit-table-header text-center w-10">#</th>
-                  {visibleColumns.has('inv_number') && <th className="audit-table-header">Inv Number</th>}
-                  {visibleColumns.has('hsn') && <th className="audit-table-header">HSN</th>}
-                  {visibleColumns.has('inv_date') && !visibleColumns.has('inv_number') && <th className="audit-table-header">Inv Date</th>}
-                  {visibleColumns.has('vendor_name') && <th className="audit-table-header">Vendor Name</th>}
-                  {visibleColumns.has('vendor_gstin') && !visibleColumns.has('vendor_name') && <th className="audit-table-header">Vendor GSTIN</th>}
-                  {visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer Name</th>}
-                  {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && <th className="audit-table-header">Buyer GSTIN</th>}
-                  {visibleColumns.has('shipping_address') && <th className="audit-table-header">Shipping Addr</th>}
-                  {visibleColumns.has('billing_address') && <th className="audit-table-header">Billing Addr</th>}
-                  {visibleColumns.has('place_of_supply') && <th className="audit-table-header">POS</th>}
-                  {visibleColumns.has('eway_bill_no') && <th className="audit-table-header">e-Way Bill</th>}
-                  {visibleColumns.has('description_of_goods') && <th className="audit-table-header">Item Description</th>}
-                  {visibleColumns.has('taxable_val') && <th className="audit-table-header text-right">Taxable Val</th>}
-                  {visibleColumns.has('discount') && <th className="audit-table-header text-right">Discount</th>}
-                  {visibleColumns.has('cgst_rate') && <th className="audit-table-header text-right">CGST %</th>}
-                  {visibleColumns.has('sgst_rate') && <th className="audit-table-header text-right">SGST %</th>}
-                  {visibleColumns.has('igst_rate') && <th className="audit-table-header text-right">IGST %</th>}
-                  {visibleColumns.has('gst_total') && !visibleColumns.has('taxable_val') && <th className="audit-table-header text-right">GST Amt</th>}
-                  {visibleColumns.has('cgst') && <th className="audit-table-header text-right">CGST Amt</th>}
-                  {visibleColumns.has('sgst') && <th className="audit-table-header text-right">SGST Amt</th>}
-                  {visibleColumns.has('igst') && <th className="audit-table-header text-right">IGST Amt</th>}
-                  {visibleColumns.has('total_value') && <th className="audit-table-header text-right">Grand Total</th>}
-                  {visibleColumns.has('match_status') && <th className="audit-table-header text-right">Match Status</th>}
+                <tr>
+                  <th className="audit-table-header text-center">#</th>
+                  {tableCols.map(c => <th key={c.id} className={`audit-table-header${c.right ? ' text-right' : ''}`}>{c.label}</th>)}
                   <th className="audit-table-header text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={visibleCount} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></td></tr>
+                  <tr><td colSpan={tableCols.length + 2} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></td></tr>
                 ) : filteredVouchers.length === 0 ? (
-                  <tr><td colSpan={visibleCount} className="py-20 text-center text-slate-400 italic font-medium text-sm">No vouchers uploaded yet.</td></tr>
+                  <tr><td colSpan={tableCols.length + 2} className="py-20 text-center text-slate-400 italic font-medium text-sm">No vouchers uploaded yet.</td></tr>
                 ) : filteredVouchers.map((v, i) => (
-                  <tr key={v.id} className="hover:bg-blue-50/30 group transition-colors border-b border-slate-100 last:border-0">
-                    <td className="audit-table-cell text-center text-slate-400 font-mono">{i + 1}</td>
-                    
-                    {visibleColumns.has('inv_number') && (
-                      <td className="audit-table-cell">
-                        <p className="font-mono uppercase text-slate-700">{v.invoice_number || '—'}</p>
-                        {visibleColumns.has('inv_date') && <p className="mt-0.5 text-[12.5px] text-slate-500">{v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('en-IN') : 'No date'}</p>}
-                      </td>
-                    )}
-                    
-                    {visibleColumns.has('hsn') && (
-                      <td className="audit-table-cell font-mono font-bold">
-                        {!isMissingHsn(v.hsn_code)
-                          ? <span className="text-emerald-700">{v.hsn_code}</span>
-                          : <span className="text-rose-400 italic text-[10px]">Missing</span>}
-                      </td>
-                    )}
-                    
-                    {visibleColumns.has('inv_date') && !visibleColumns.has('inv_number') && (
-                      <td className="audit-table-cell text-slate-500">
-                        {v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('en-IN') : '—'}
-                      </td>
-                    )}
-                    
-                    {visibleColumns.has('vendor_name') && (
-                      <td className="audit-table-cell">
-                        <p className="font-bold text-slate-800">{v.vendor_name || '—'}</p>
-                        {visibleColumns.has('vendor_gstin') && v.vendor_gstin && <p className="mt-0.5 font-mono text-slate-500">{v.vendor_gstin}</p>}
-                      </td>
-                    )}
-                    
-                    {visibleColumns.has('vendor_gstin') && !visibleColumns.has('vendor_name') && (
-                      <td className="audit-table-cell font-mono text-[10px] text-slate-500">{v.vendor_gstin || '—'}</td>
-                    )}
-
-                    {visibleColumns.has('buyer_name') && (
-                      <td className="audit-table-cell">
-                        <p className="font-bold text-slate-800">{v.buyer_name || '—'}</p>
-                        {visibleColumns.has('buyer_gstin') && v.buyer_gstin && <p className="mt-0.5 font-mono text-slate-500">{v.buyer_gstin}</p>}
-                      </td>
-                    )}
-
-                    {visibleColumns.has('buyer_gstin') && !visibleColumns.has('buyer_name') && (
-                      <td className="audit-table-cell font-mono text-[10px] text-slate-500">{v.buyer_gstin || '—'}</td>
-                    )}
-
-                    {visibleColumns.has('shipping_address') && (
-                      <td className="audit-table-cell text-slate-500 max-w-[120px] truncate" title={v.shipping_address}>{v.shipping_address || '—'}</td>
-                    )}
-
-                    {visibleColumns.has('billing_address') && (
-                      <td className="audit-table-cell text-slate-500 max-w-[120px] truncate" title={v.billing_address}>{v.billing_address || '—'}</td>
-                    )}
-
-                    {visibleColumns.has('place_of_supply') && (
-                      <td className="audit-table-cell text-slate-500">{v.place_of_supply || '—'}</td>
-                    )}
-
-                    {visibleColumns.has('eway_bill_no') && (
-                      <td className="audit-table-cell font-mono text-slate-600">{v.eway_bill_no || '—'}</td>
-                    )}
-
-                    {visibleColumns.has('description_of_goods') && (
-                      <td className="audit-table-cell text-slate-600 italic max-w-[150px] truncate" title={v.description_of_goods}>{v.description_of_goods || '—'}</td>
-                    )}
-                    
-                    {visibleColumns.has('taxable_val') && (
-                      <td className="audit-table-cell text-right">
-                        <p className="font-medium text-slate-700">{v.taxable_value ? `₹${v.taxable_value.toLocaleString('en-IN')}` : '—'}</p>
-                        {visibleColumns.has('gst_total') && (v.cgst || 0) + (v.sgst || 0) + (v.igst || 0) > 0 && (
-                          <p className="mt-0.5 text-[12.5px] text-slate-500">GST ₹{((v.cgst || 0) + (v.sgst || 0) + (v.igst || 0)).toLocaleString('en-IN')}</p>
-                        )}
-                      </td>
-                    )}
-
-                    {visibleColumns.has('discount') && (
-                      <td className="audit-table-cell text-right text-rose-600">
-                        {v.discount ? `-₹${v.discount.toLocaleString('en-IN')}` : '—'}
-                      </td>
-                    )}
-
-                    {visibleColumns.has('cgst_rate') && (
-                      <td className="audit-table-cell text-right text-slate-400">{v.cgst_rate ? `${v.cgst_rate}%` : '—'}</td>
-                    )}
-                    {visibleColumns.has('sgst_rate') && (
-                      <td className="audit-table-cell text-right text-slate-400">{v.sgst_rate ? `${v.sgst_rate}%` : '—'}</td>
-                    )}
-                    {visibleColumns.has('igst_rate') && (
-                      <td className="audit-table-cell text-right text-slate-400">{v.igst_rate ? `${v.igst_rate}%` : '—'}</td>
-                    )}
-                    
-                    {visibleColumns.has('gst_total') && !visibleColumns.has('taxable_val') && (
-                      <td className="audit-table-cell text-right text-slate-600">
-                        {(v.cgst || 0) + (v.sgst || 0) + (v.igst || 0) ? `₹${((v.cgst || 0) + (v.sgst || 0) + (v.igst || 0)).toLocaleString('en-IN')}` : '—'}
-                      </td>
-                    )}
-
-                    {visibleColumns.has('cgst') && (
-                      <td className="audit-table-cell text-right text-slate-500">{v.cgst ? `₹${v.cgst.toLocaleString('en-IN')}` : '—'}</td>
-                    )}
-                    
-                    {visibleColumns.has('sgst') && (
-                      <td className="audit-table-cell text-right text-slate-500">{v.sgst ? `₹${v.sgst.toLocaleString('en-IN')}` : '—'}</td>
-                    )}
-                    
-                    {visibleColumns.has('igst') && (
-                      <td className="audit-table-cell text-right text-slate-500">{v.igst ? `₹${v.igst.toLocaleString('en-IN')}` : '—'}</td>
-                    )}
-                    
-                    {visibleColumns.has('total_value') && (
-                      <td className="audit-table-cell text-right font-black text-slate-900">
-                        {v.total_value ? `₹${v.total_value.toLocaleString('en-IN')}` : '—'}
-                      </td>
-                    )}
-                    
-                    {visibleColumns.has('match_status') && (
-                      <td className="audit-table-cell text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {v.match_status ? (
-                            <div className="flex items-center gap-1.5">
-                              {v.match_status === 'matched'
-                                ? <CheckCircle size={12} className="text-emerald-500" />
-                                : <AlertCircle size={12} className={v.match_status?.includes('itc_review') ? "text-amber-500" : "text-rose-500"} />}
-                              <span className={`text-[9px] font-black uppercase tracking-tighter ${v.match_status === 'matched' ? 'text-emerald-600' : v.match_status?.includes('itc_review') ? 'text-amber-600' : 'text-rose-600'}`}>
-                                {v.match_status?.replace(/_/g, ' ').replace('itc review', '(ITC Review)')}
-                              </span>
-                            </div>
-                          ) : v.status === 'failed' ? (
-                            <div className="flex items-center gap-1.5 text-rose-600 animate-pulse">
-                              <AlertCircle size={12} />
-                              <span className="text-[9px] font-black uppercase tracking-tighter">Extraction Failed</span>
-                            </div>
-                          ) : (
-                            <span className="text-[9px] font-bold text-slate-400 uppercase italic flex items-center gap-1.5">
-                              <Loader2 size={10} className="animate-spin" /> Processing...
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                    <td className="audit-table-cell text-right">
+                  <tr key={v.id}>
+                    <IndexCell n={i + 1} />
+                    {tableCols.map(c => <Fragment key={c.id}>{c.cell(v)}</Fragment>)}
+                    <ActionsCell>
                       {(reconciling || reprocessingIds.has(v.id)) ? (
-                        <div className="flex items-center justify-end gap-2 text-blue-600 animate-pulse">
-                          <Loader2 size={12} className="animate-spin" />
-                          <span className="text-[10px] font-black uppercase tracking-tighter">
-                            {reprocessingIds.has(v.id) ? 'Processing...' : 'Reconciling...'}
-                          </span>
-                        </div>
+                        <span className="flex items-center gap-2 text-xs font-bold text-blue-600">
+                          <Loader2 size={14} className="animate-spin" /> {reprocessingIds.has(v.id) ? 'Processing…' : 'Reconciling…'}
+                        </span>
                       ) : (
-                        <div className="flex items-center justify-end gap-2">
-                          <a href={`${BACKEND_URL}/storage/${engagementId}/${v.filename}`} target="_blank"
-                            className="p-1.5 rounded hover:bg-slate-200 text-slate-600" title="View PDF"><Eye size={14} /></a>
-                          <button onClick={() => handleReprocess(v.id)}
-                            className="p-1.5 rounded hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors" title="Reprocess">
-                            <RefreshCw size={14} />
-                          </button>
-                          <button onClick={() => handleDeleteClick(v.id)}
-                            className="p-1.5 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors" title="Delete">
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
+                        <>
+                          <a href={`${BACKEND_URL}/storage/${engagementId}/${v.filename}`} target="_blank" title="View PDF"><Eye size={16} /></a>
+                          <button onClick={() => handleReprocess(v.id)} title="Reprocess"><RefreshCw size={16} /></button>
+                          <button className="danger" onClick={() => handleDeleteClick(v.id)} title="Delete"><Trash2 size={16} /></button>
+                        </>
                       )}
-                    </td>
+                    </ActionsCell>
                   </tr>
                 ))}
               </tbody>
@@ -771,150 +637,114 @@ export default function VoucherInbox() {
               </div>
             ) : (
               <>
-                {/* Summary bar */}
-                <div className="flex items-center gap-3 text-xs text-slate-500 font-medium px-1">
-                  <button 
-                    onClick={() => setHsnFilter('all')}
-                    className={`hover:text-slate-800 transition-colors ${hsnFilter === 'all' ? 'font-bold text-slate-900 border-b border-slate-900' : ''}`}
-                  >
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[13px] font-medium text-slate-500">
+                  <button onClick={() => setHsnFilter('all')} className={`hover:text-slate-800 ${hsnFilter === 'all' ? 'font-bold text-slate-900 border-b border-slate-900' : ''}`}>
                     {missingHsnRows.length} voucher{missingHsnRows.length !== 1 ? 's' : ''} missing HSN
                   </button>
                   <span>·</span>
-                  <button 
-                    onClick={() => setHsnFilter('auto')}
-                    className={`text-emerald-600 hover:text-emerald-800 transition-colors ${hsnFilter === 'auto' ? 'font-bold border-b border-emerald-600' : ''}`}
-                  >
+                  <button onClick={() => setHsnFilter('auto')} className={`text-emerald-600 hover:text-emerald-800 ${hsnFilter === 'auto' ? 'font-bold border-b border-emerald-600' : ''}`}>
                     {missingHsnRows.filter(r => r.recommendation?.status === 'AUTO').length} auto-ready
                   </button>
                   <span>·</span>
-                  <button 
-                    onClick={() => setHsnFilter('review')}
-                    className={`text-amber-600 hover:text-amber-800 transition-colors ${hsnFilter === 'review' ? 'font-bold border-b border-amber-600' : ''}`}
-                  >
+                  <button onClick={() => setHsnFilter('review')} className={`text-amber-600 hover:text-amber-800 ${hsnFilter === 'review' ? 'font-bold border-b border-amber-600' : ''}`}>
                     {missingHsnRows.filter(r => r.recommendation?.status === 'REVIEW' || r.recommendation?.status === 'NEEDS_REVIEW').length} need review
                   </button>
                   <span>·</span>
-                  <button 
-                    onClick={() => setHsnFilter('not_analysed')}
-                    className={`text-rose-600 hover:text-rose-800 transition-colors ${hsnFilter === 'not_analysed' ? 'font-bold border-b border-rose-600' : ''}`}
-                  >
+                  <button onClick={() => setHsnFilter('not_analysed')} className={`text-rose-600 hover:text-rose-800 ${hsnFilter === 'not_analysed' ? 'font-bold border-b border-rose-600' : ''}`}>
                     {missingHsnRows.filter(r => !r.recommendation).length} not yet analysed
                   </button>
                 </div>
 
-                {missingHsnRows.filter(row => {
-                  if (hsnFilter === 'auto') return row.recommendation?.status === 'AUTO';
-                  if (hsnFilter === 'review') return row.recommendation?.status === 'REVIEW' || row.recommendation?.status === 'NEEDS_REVIEW';
-                  if (hsnFilter === 'not_analysed') return !row.recommendation;
-                  return true;
-                }).map((row) => {
-                  const rec = row.recommendation;
-                  const isExpanded = expandedRows.has(row.file_id);
-                  const isProcessing = acceptingIds.has(row.file_id);
-
-                  return (
-                    <div key={row.file_id} className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                      {/* Row header */}
-                      <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 bg-slate-50">
-                        <div className="flex items-center gap-3">
-                          <div>
-                            <p className="text-xs font-black text-slate-800 uppercase tracking-wide">{row.invoice_number || row.filename}</p>
-                            <p className="text-[11px] text-slate-500">{row.vendor_name || 'Unknown vendor'} {row.vendor_gstin ? `· ${row.vendor_gstin}` : ''}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {row.taxable_value && (
-                            <span className="text-xs font-bold text-slate-600">₹{row.taxable_value.toLocaleString('en-IN')}</span>
-                          )}
-                          {rec && <ConfidenceBadge status={rec.status} score={rec.confidence_score} />}
-                          <button
-                            onClick={() => handleRunSingleRecommendation(row.file_id)}
-                            disabled={isProcessing}
-                            className="p-1.5 rounded hover:bg-violet-50 text-violet-400 hover:text-violet-600 transition-colors disabled:opacity-40"
-                            title="Re-run AI recommendation"
-                          >
-                            {isProcessing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                          </button>
-                          <button onClick={() => toggleExpand(row.file_id)}
-                            className="p-1.5 rounded hover:bg-slate-100 text-slate-400">
-                            {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Recommendation body */}
-                      {!rec ? (
-                        <div className="px-5 py-4 text-center text-sm text-slate-400 italic">
-                          No recommendation yet. Click <Sparkles size={12} className="inline" /> to run AI analysis, or use the button above.
-                        </div>
-                      ) : (
-                        <div className="px-5 py-4 space-y-3">
-                          {/* Main recommendation */}
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1 space-y-1">
-                              <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Recommended HSN</p>
-                              <div className="flex items-center gap-3">
-                                <span className="text-2xl font-black text-slate-800 font-mono tracking-tight">{rec.recommended_hsn || '—'}</span>
-                              </div>
-                              <p className="text-xs text-slate-600 font-medium">{rec.recommended_hsn_description || '—'}</p>
-                              <p className="text-[11px] text-slate-400 italic mt-1">"{rec.reasoning}"</p>
-                            </div>
-
-                            {/* Accept / Accept alternatives */}
-                            <div className="flex flex-col gap-2 min-w-[120px]">
-                              {rec.recommended_hsn && (
-                                <button
-                                  onClick={() => handleAcceptHsn(row.file_id, rec.recommended_hsn!)}
-                                  disabled={isProcessing}
-                                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm shadow-emerald-200 transition-colors disabled:opacity-50"
-                                >
-                                  {isProcessing ? <Loader2 size={12} className="animate-spin" /> : <ThumbsUp size={12} />}
-                                  Accept {rec.recommended_hsn}
+                <div className="audit-card p-0 overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr>
+                        <th className="audit-table-header text-center">#</th>
+                        <th className="audit-table-header">Invoice</th>
+                        <th className="audit-table-header">Vendor</th>
+                        <th className="audit-table-header text-right">Taxable</th>
+                        <th className="audit-table-header">Recommended HSN</th>
+                        <th className="audit-table-header">Confidence</th>
+                        <th className="audit-table-header text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {missingHsnRows.filter(row => {
+                        if (hsnFilter === 'auto') return row.recommendation?.status === 'AUTO';
+                        if (hsnFilter === 'review') return row.recommendation?.status === 'REVIEW' || row.recommendation?.status === 'NEEDS_REVIEW';
+                        if (hsnFilter === 'not_analysed') return !row.recommendation;
+                        return true;
+                      }).map((row, i) => {
+                        const rec = row.recommendation;
+                        const isExpanded = expandedRows.has(row.file_id);
+                        const isProcessing = acceptingIds.has(row.file_id);
+                        const pct = Math.round((rec?.confidence_score || 0) * 100);
+                        return (
+                          <Fragment key={row.file_id}>
+                            <tr>
+                              <IndexCell n={i + 1} />
+                              <IdCell id={row.invoice_number || row.filename} />
+                              <PartyCell name={row.vendor_name || 'Unknown vendor'} sub={row.vendor_gstin} />
+                              <NumCell value={inr(row.taxable_value)} />
+                              <td className="audit-table-cell">
+                                {rec?.recommended_hsn ? (
+                                  <>
+                                    <p className="cell-id" style={{ fontWeight: 700 }}>{rec.recommended_hsn}</p>
+                                    <p className="cell-sub">{rec.recommended_hsn_description || ''}</p>
+                                  </>
+                                ) : <p className="cell-text">No recommendation yet</p>}
+                              </td>
+                              {rec?.accepted_hsn ? (
+                                <PillCell tone="success" icon={<CheckCircle size={11} />}>Accepted {rec.accepted_hsn}</PillCell>
+                              ) : rec ? (
+                                <PillCell tone={rec.status === 'AUTO' ? 'success' : rec.status === 'REVIEW' ? 'warning' : 'danger'} icon={rec.status === 'AUTO' ? <CheckCircle size={11} /> : <AlertCircle size={11} />}>
+                                  {rec.status === 'NEEDS_REVIEW' ? 'Needs review' : rec.status === 'AUTO' ? 'Auto' : 'Review'} · {pct}%
+                                </PillCell>
+                              ) : <PillCell tone="neutral">Not analysed</PillCell>}
+                              <ActionsCell>
+                                {rec?.recommended_hsn && !rec.accepted_hsn && (
+                                  <button className="row-btn" onClick={() => handleAcceptHsn(row.file_id, rec.recommended_hsn!)} disabled={isProcessing}>
+                                    {isProcessing ? <Loader2 size={13} className="animate-spin" /> : <ThumbsUp size={13} />} Accept
+                                  </button>
+                                )}
+                                <button onClick={() => handleRunSingleRecommendation(row.file_id)} disabled={isProcessing} title="Run AI recommendation">
+                                  {isProcessing ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
                                 </button>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Alternatives (expandable) */}
-                          {isExpanded && rec.top_alternatives && rec.top_alternatives.length > 0 && (
-                            <div className="border-t border-slate-100 pt-3">
-                              <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400 mb-2">Top Alternatives</p>
-                              <div className="space-y-2">
-                                {rec.top_alternatives.map((alt, idx) => (
-                                  <div key={idx} className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2">
-                                    <div>
-                                      <span className="font-mono font-black text-xs text-slate-700">{alt.hsn_cd}</span>
-                                      <p className="text-[11px] text-slate-500">{alt.description}</p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-[10px] text-slate-400 font-mono">{Math.round((alt.score || 0) * 100)}%</span>
-                                      <button
-                                        onClick={() => handleAcceptHsn(row.file_id, alt.hsn_cd)}
-                                        disabled={isProcessing}
-                                        className="text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline disabled:opacity-50"
-                                      >
-                                        Use this
-                                      </button>
-                                    </div>
+                                {rec?.top_alternatives && rec.top_alternatives.length > 0 && (
+                                  <button onClick={() => toggleExpand(row.file_id)} title={isExpanded ? 'Hide alternatives' : 'Show alternatives'}>
+                                    {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                                  </button>
+                                )}
+                              </ActionsCell>
+                            </tr>
+                            {isExpanded && rec?.top_alternatives && rec.top_alternatives.length > 0 && (
+                              <tr>
+                                <td colSpan={7} className="!block bg-slate-50/60">
+                                  {rec.reasoning && <p className="cell-sub mb-3">{rec.reasoning}</p>}
+                                  <p className="eyebrow mb-2" style={{ color: 'var(--muted-foreground)' }}>Top alternatives</p>
+                                  <div className="grid gap-2 sm:grid-cols-2">
+                                    {rec.top_alternatives.map((alt, idx) => (
+                                      <div key={idx} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2">
+                                        <div className="min-w-0">
+                                          <p className="cell-id" style={{ fontWeight: 700 }}>{alt.hsn_cd}</p>
+                                          <p className="cell-sub">{alt.description}</p>
+                                        </div>
+                                        <div className="flex shrink-0 items-center gap-3">
+                                          <span className="cell-sub mono">{Math.round((alt.score || 0) * 100)}%</span>
+                                          <button className="row-btn" onClick={() => handleAcceptHsn(row.file_id, alt.hsn_cd)} disabled={isProcessing}>Use this</button>
+                                        </div>
+                                      </div>
+                                    ))}
                                   </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Accepted overlay */}
-                      {rec?.accepted_hsn && (
-                        <div className="bg-emerald-50 border-t border-emerald-100 px-5 py-2 flex items-center gap-2">
-                          <CheckCircle size={12} className="text-emerald-600" />
-                          <p className="text-[11px] font-bold text-emerald-700">Accepted: HSN {rec.accepted_hsn}</p>
-                          {rec.reviewed_by && <span className="text-[10px] text-emerald-500">by {rec.reviewed_by}</span>}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </>
             )}
           </div>
@@ -927,56 +757,41 @@ export default function VoucherInbox() {
               <div className="bg-orange-100 p-2 rounded-lg text-orange-600 mt-0.5"><AlertCircle size={20} /></div>
               <div>
                 <h4 className="text-sm font-bold text-orange-800">Compliance Audit: Missing e-Way Bills</h4>
-                <p className="text-xs text-orange-600 leading-relaxed mt-0.5">
-                  Showing invoices where <strong>Value &gt; ₹50,000</strong> and <strong>Type is Goods</strong> (Non-Service) but no e-Way bill number was found. 
+                <p className="text-[13px] text-orange-700 leading-relaxed mt-0.5">
+                  Showing invoices where <strong>Value &gt; ₹50,000</strong> and <strong>Type is Goods</strong> (Non-Service) but no e-Way bill number was found.
                   Invoices for Services (SAC starting with 99) are excluded from this requirement.
                 </p>
               </div>
             </div>
 
-            <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+            <div className="audit-card p-0 overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200">
-                    <th className="audit-table-header text-center w-10">#</th>
-                    <th className="audit-table-header">Invoice #</th>
+                  <tr>
+                    <th className="audit-table-header text-center">#</th>
+                    <th className="audit-table-header">Invoice</th>
                     <th className="audit-table-header">Vendor</th>
                     <th className="audit-table-header">HSN / SAC</th>
                     <th className="audit-table-header text-right">Invoice Value</th>
-                    <th className="audit-table-header text-right">EBN Status</th>
+                    <th className="audit-table-header">e-Way Status</th>
                     <th className="audit-table-header text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {missingEwayRows.length === 0 ? (
-                    <tr><td colSpan={7} className="py-20 text-center text-slate-400 font-medium italic">No missing e-way bills detected. Excellent compliance!</td></tr>
+                    <tr><td colSpan={7} className="py-20 text-center text-slate-400 font-medium text-sm">No missing e-way bills detected. Excellent compliance!</td></tr>
                   ) : missingEwayRows.map((v, i) => (
-                    <tr key={v.id} className="hover:bg-orange-50/20 border-b border-slate-50 last:border-0 transition-colors">
-                      <td className="audit-table-cell text-center text-slate-400 font-mono italic">{i + 1}</td>
-                      <td className="audit-table-cell font-bold text-slate-800">{v.invoice_number}</td>
-                      <td className="audit-table-cell">
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-slate-700">{v.vendor_name || 'Unknown'}</span>
-                          <span className="text-[10px] text-slate-400 font-mono tracking-tighter">{v.vendor_gstin}</span>
-                        </div>
-                      </td>
-                      <td className="audit-table-cell font-mono text-slate-500">{v.hsn_code || '—'}</td>
-                      <td className="audit-table-cell text-right font-black text-slate-900 italic">₹{v.total_value?.toLocaleString('en-IN') || '0'}</td>
-                      <td className="audit-table-cell text-right">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200">
-                          Missing EBN
-                        </span>
-                      </td>
-                      <td className="audit-table-cell text-right">
-                        <div className="flex items-center justify-end gap-2">
-                           <a href={`${BACKEND_URL}/storage/${engagementId}/${v.filename}`} target="_blank"
-                            className="p-1.5 rounded hover:bg-slate-200 text-slate-600" title="View PDF"><Eye size={14} /></a>
-                          <button onClick={() => handleReprocess(v.id)}
-                            className="p-1.5 rounded hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors" title="Reprocess">
-                            <RefreshCw size={14} />
-                          </button>
-                        </div>
-                      </td>
+                    <tr key={v.id}>
+                      <IndexCell n={i + 1} />
+                      <IdCell id={v.invoice_number} sub={shortDate(v.invoice_date)} />
+                      <PartyCell name={v.vendor_name} sub={v.vendor_gstin} />
+                      <TextCell mono>{v.hsn_code || '—'}</TextCell>
+                      <NumCell strong value={inr(v.total_value)} />
+                      <PillCell tone="danger" icon={<AlertCircle size={11} />}>Missing e-Way</PillCell>
+                      <ActionsCell>
+                        <a href={`${BACKEND_URL}/storage/${engagementId}/${v.filename}`} target="_blank" title="View PDF"><Eye size={16} /></a>
+                        <button onClick={() => handleReprocess(v.id)} title="Reprocess"><RefreshCw size={16} /></button>
+                      </ActionsCell>
                     </tr>
                   ))}
                 </tbody>
@@ -987,12 +802,12 @@ export default function VoucherInbox() {
 
         {/* ── MISSING DATA TAB ─────────────────────────────────────────────── */}
         {activeTab === 'missing_data' && (
-          <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+          <div className="audit-card p-0 overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="audit-table-header text-center w-10">#</th>
-                  <th className="audit-table-header">Invoice Number</th>
+                <tr>
+                  <th className="audit-table-header text-center">#</th>
+                  <th className="audit-table-header">Invoice</th>
                   <th className="audit-table-header">Vendor</th>
                   <th className="audit-table-header">Status</th>
                   <th className="audit-table-header">Missing Info</th>
@@ -1004,23 +819,18 @@ export default function VoucherInbox() {
                 {missingDataLoading ? (
                   <tr><td colSpan={7} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></td></tr>
                 ) : missingDataRows.length === 0 ? (
-                  <tr><td colSpan={7} className="py-20 text-center text-slate-400 italic font-medium text-sm">No vouchers with missing data found.</td></tr>
+                  <tr><td colSpan={7} className="py-20 text-center text-slate-400 font-medium text-sm">No vouchers with missing data found.</td></tr>
                 ) : missingDataRows.map((row, i) => (
-                  <tr key={row.invoice_id} className="hover:bg-blue-50/30 group transition-colors border-b border-slate-100 last:border-0">
-                    <td className="audit-table-cell text-center text-slate-400 font-mono">{i + 1}</td>
-                    <td className="audit-table-cell font-mono text-slate-600 uppercase">{row.invoice_number || '—'}</td>
-                    <td className="audit-table-cell font-bold text-slate-800">{row.vendor_name || '—'}</td>
-                    <td className="audit-table-cell">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-700 border border-amber-200">
-                        <AlertCircle size={10} /> NEEDS REVIEW
-                      </span>
-                    </td>
-                    <td className="audit-table-cell text-slate-500 max-w-[300px] truncate" title={row.reason}>{row.reason.replace('Insufficient data to determine supply type. Missing: ', '')}</td>
-                    <td className="audit-table-cell font-medium text-blue-700 italic">{row.suggestion}</td>
-                    <td className="audit-table-cell text-right">
-                       <a href={`${BACKEND_URL}/storage/${engagementId}/${row.filename}`} target="_blank"
-                            className="p-1.5 rounded hover:bg-slate-200 text-slate-600 inline-block" title="View PDF"><Eye size={14} /></a>
-                    </td>
+                  <tr key={row.invoice_id}>
+                    <IndexCell n={i + 1} />
+                    <IdCell id={row.invoice_number} />
+                    <PartyCell name={row.vendor_name} />
+                    <PillCell tone="warning" icon={<AlertCircle size={11} />}>Needs review</PillCell>
+                    <TextCell wrap>{row.reason.replace('Insufficient data to determine supply type. Missing: ', '')}</TextCell>
+                    <TextCell wrap>{row.suggestion || '—'}</TextCell>
+                    <ActionsCell>
+                      <a href={`${BACKEND_URL}/storage/${engagementId}/${row.filename}`} target="_blank" title="View PDF"><Eye size={16} /></a>
+                    </ActionsCell>
                   </tr>
                 ))}
               </tbody>
@@ -1030,52 +840,44 @@ export default function VoucherInbox() {
 
         {/* ── TAX TYPE MISMATCH TAB ─────────────────────────────────────────── */}
         {activeTab === 'tax_type_mismatch' && (
-          <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+          <div className="audit-card p-0 overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="audit-table-header text-center w-10">#</th>
-                  <th className="audit-table-header">Invoice Number</th>
+                <tr>
+                  <th className="audit-table-header text-center">#</th>
+                  <th className="audit-table-header">Invoice</th>
                   <th className="audit-table-header">Vendor</th>
-                  <th className="audit-table-header">Supply Type</th>
                   <th className="audit-table-header">Expected Tax</th>
-                  <th className="audit-table-header">Actual Tax</th>
                   <th className="audit-table-header">Status</th>
-                  <th className="audit-table-header">Reason</th>
-                  <th className="audit-table-header">Suggestion</th>
+                  <th className="audit-table-header">Reason &amp; Fix</th>
                   <th className="audit-table-header text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {taxLoading ? (
-                  <tr><td colSpan={10} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></td></tr>
+                  <tr><td colSpan={7} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></td></tr>
                 ) : taxMismatchRows.length === 0 ? (
-                  <tr><td colSpan={10} className="py-20 text-center text-slate-400 italic font-medium text-sm">No tax type mismatches detected.</td></tr>
+                  <tr><td colSpan={7} className="py-20 text-center text-slate-400 font-medium text-sm">No tax type mismatches detected.</td></tr>
                 ) : taxMismatchRows.map((row, i) => (
-                  <tr key={row.invoice_id} className="hover:bg-blue-50/30 group transition-colors border-b border-slate-100 last:border-0">
-                    <td className="audit-table-cell text-center text-slate-400 font-mono">{i + 1}</td>
-                    <td className="audit-table-cell font-mono text-slate-600 uppercase">{row.invoice_number || '—'}</td>
-                    <td className="audit-table-cell font-bold text-slate-800">{row.vendor_name || '—'}</td>
-                    <td className="audit-table-cell text-slate-600">
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">
-                        {row.determined_supply_type.replace('_', ' ')}
-                      </span>
-                    </td>
-                    <td className="audit-table-cell font-bold text-slate-700">{row.expected_tax_type}</td>
-                    <td className="audit-table-cell font-bold text-rose-600">{row.actual_tax_type}</td>
+                  <tr key={row.invoice_id}>
+                    <IndexCell n={i + 1} />
+                    <IdCell id={row.invoice_number} />
+                    <PartyCell name={row.vendor_name} />
                     <td className="audit-table-cell">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                        row.status === 'MISMATCH' ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-amber-100 text-amber-700 border border-amber-200'
-                      }`}>
-                        <AlertCircle size={10} /> {row.status.replace('_', ' ')}
-                      </span>
+                      <p className="cell-name">{row.expected_tax_type}</p>
+                      <p className="cell-sub">charged {row.actual_tax_type}</p>
                     </td>
-                    <td className="audit-table-cell text-slate-500 max-w-[200px] truncate" title={row.reason}>{row.reason}</td>
-                    <td className="audit-table-cell font-medium text-blue-700 italic">{row.suggestion}</td>
-                    <td className="audit-table-cell text-right">
-                       <a href={`${BACKEND_URL}/storage/${engagementId}/${row.filename}`} target="_blank"
-                            className="p-1.5 rounded hover:bg-slate-200 text-slate-600 inline-block" title="View PDF"><Eye size={14} /></a>
+                    <td className="audit-table-cell">
+                      <Pill tone={row.status === 'MISMATCH' ? 'danger' : 'warning'} icon={<AlertCircle size={11} />}>{row.status.replace('_', ' ')}</Pill>
+                      <p className="cell-sub capitalize">{row.determined_supply_type.replace('_', ' ').toLowerCase()}</p>
                     </td>
+                    <td className="audit-table-cell">
+                      <p className="cell-text wrap">{row.reason}</p>
+                      {row.suggestion ? <p className="cell-sub">{row.suggestion}</p> : null}
+                    </td>
+                    <ActionsCell>
+                      <a href={`${BACKEND_URL}/storage/${engagementId}/${row.filename}`} target="_blank" title="View PDF"><Eye size={16} /></a>
+                    </ActionsCell>
                   </tr>
                 ))}
               </tbody>

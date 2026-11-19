@@ -3,6 +3,7 @@
 import { FileSpreadsheet, Info, Loader2, AlertCircle, FileText, CheckCircle } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 
+import { IndexCell, IdCell, PartyCell, NumCell, TextCell, Pill, PillCell, ActionsCell, inr, shortDate, matchTone, matchLabel } from '@/components/table-cells';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
 
@@ -174,7 +175,7 @@ export default function SalesRegistry() {
             </div>
 
             {/* Registry Table */}
-            <div className="bg-white rounded-xl shadow-xl shadow-slate-100 border border-slate-200 overflow-hidden">
+            <div className="audit-card p-0 overflow-hidden">
               <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
                 <h3 className="font-bold text-slate-800 flex items-center gap-2">
                   <FileText size={18} className="text-emerald-500" />
@@ -184,35 +185,25 @@ export default function SalesRegistry() {
                   {rows.length} rows loaded
                 </div>
               </div>
-              <div className="overflow-x-auto max-h-[600px] overflow-y-auto w-full relative">
+              <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="sticky top-0 bg-slate-50 z-10 shadow-sm border-b border-slate-200">
+                  <thead>
                     <tr>
-                      <th className="audit-table-header text-center w-10">#</th>
-                      <th className="audit-table-header">Sale Number</th>
-                      <th className="audit-table-header">Sale Date</th>
-                      <th className="audit-table-header">Buyer Name</th>
-                      <th className="audit-table-header">Buyer GSTIN</th>
-                      <th className="audit-table-header text-right">Taxable Val</th>
-                      <th className="audit-table-header text-right">Total Val</th>
+                      <th className="audit-table-header text-center">#</th>
+                      <th className="audit-table-header">Sale</th>
+                      <th className="audit-table-header">Buyer</th>
+                      <th className="audit-table-header text-right">Taxable</th>
+                      <th className="audit-table-header text-right">Total</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((row, i) => (
-                      <tr key={row.id} className="hover:bg-emerald-50/30 border-b border-slate-50 last:border-0 transition-colors">
-                        <td className="audit-table-cell text-center text-slate-400 font-mono">{i + 1}</td>
-                        <td className="audit-table-cell font-mono text-slate-700 font-medium">{row.invoice_number || '—'}</td>
-                        <td className="audit-table-cell text-slate-500">
-                          {row.invoice_date ? new Date(row.invoice_date).toLocaleDateString('en-IN') : '—'}
-                        </td>
-                        <td className="audit-table-cell font-semibold text-slate-800">{row.vendor_name || '—'}</td>
-                        <td className="audit-table-cell font-mono text-[10px] text-slate-500">{row.vendor_gstin || '—'}</td>
-                        <td className="audit-table-cell text-right text-slate-600">
-                          {row.taxable_value ? `₹${row.taxable_value.toLocaleString('en-IN')}` : '—'}
-                        </td>
-                        <td className="audit-table-cell text-right font-black text-slate-900 border-l border-slate-50">
-                          {row.total_value ? `₹${row.total_value.toLocaleString('en-IN')}` : '—'}
-                        </td>
+                      <tr key={row.id}>
+                        <IndexCell n={i + 1} />
+                        <IdCell id={row.invoice_number} sub={shortDate(row.invoice_date) || 'No date'} />
+                        <PartyCell name={row.vendor_name} sub={row.vendor_gstin} />
+                        <NumCell value={inr(row.taxable_value)} />
+                        <NumCell strong value={inr(row.total_value)} />
                       </tr>
                     ))}
                   </tbody>
