@@ -19,6 +19,7 @@ const menuItems = [
   { name: 'Bill of Sale Inbox', icon: Receipt, path: '/bill-of-sale' },
   { name: 'Registry Uploads', icon: CloudUpload, path: '/uploads' },
   { name: 'Verification Report', icon: FileText, path: '/reports' },
+  { name: 'Compliance Insights', icon: TrendingUp, path: '/insights' },
 ];
 
 export default function Sidebar() {

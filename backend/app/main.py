@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
 from .core.database import engine, SessionLocal
 from .models import models
-from .api import clients, engagements, files, reconciliation, exceptions, registers, bill_of_sale, hsn
+from .api import clients, engagements, files, reconciliation, exceptions, registers, bill_of_sale, hsn, insights as insights_api
 
 from fastapi.staticfiles import StaticFiles
 from datetime import datetime
@@ -51,6 +51,7 @@ app.include_router(reconciliation.router, prefix=settings.API_V1_STR)
 app.include_router(exceptions.router, prefix=settings.API_V1_STR)
 app.include_router(bill_of_sale.router, prefix=settings.API_V1_STR)
 app.include_router(hsn.router, prefix=settings.API_V1_STR)
+app.include_router(insights_api.router, prefix=settings.API_V1_STR)
 
 @app.get("/")
 def root():
