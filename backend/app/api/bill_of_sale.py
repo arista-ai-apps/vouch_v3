@@ -123,6 +123,14 @@ def delete_bill_of_sale(file_id: int, db: Session = Depends(get_db)):
     if not db_file:
         raise HTTPException(status_code=404, detail="File not found")
 
+    bos_ids = [b.id for b in db.query(models.ExtractedBillOfSale).filter(
+        models.ExtractedBillOfSale.file_id == file_id
+    ).all()]
+    if bos_ids:
+        db.query(models.ReconciliationResult).filter(
+            models.ReconciliationResult.bill_of_sale_id.in_(bos_ids)
+        ).delete(synchronize_session=False)
+
     db.query(models.ExtractedBillOfSale).filter(
         models.ExtractedBillOfSale.file_id == file_id
     ).delete(synchronize_session=False)
@@ -136,6 +144,20 @@ def delete_bill_of_sale(file_id: int, db: Session = Depends(get_db)):
     db.delete(db_file)
     db.commit()
     return {"message": "Bill of Sale deleted successfully"}
+
+
+@router.post("/reconcile/{engagement_id}")
+def reconcile_bills_of_sale(engagement_id: int, db: Session = Depends(get_db)):
+    """Re-run matching of all extracted bills of sale against the sales register."""
+    if not db.query(models.Engagement).filter(models.Engagement.id == engagement_id).first():
+        raise HTTPException(status_code=404, detail="Engagement not found")
+    bills = db.query(models.ExtractedBillOfSale).join(
+        models.BillOfSaleFile, models.ExtractedBillOfSale.file_id == models.BillOfSaleFile.id
+    ).filter(models.BillOfSaleFile.engagement_id == engagement_id).all()
+    for bos in bills:
+        reconciliation.reconcile_single_bill_of_sale(bos, db)
+    db.commit()
+    return {"status": "success", "message": f"Reconciled {len(bills)} bills of sale."}
 
 
 @router.post("/retry/{file_id}")
