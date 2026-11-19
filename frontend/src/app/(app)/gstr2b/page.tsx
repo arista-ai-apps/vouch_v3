@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { FileSpreadsheet, Info, Loader2, AlertCircle, Trash2, FileText, CheckCircle } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,7 +7,7 @@ import { useRouter } from 'next/navigation';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
 
-export default function PurchaseRegistry() {
+export default function Gstr2bRegistry() {
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<any[]>([]);
@@ -48,14 +47,14 @@ export default function PurchaseRegistry() {
     try {
       // Fetch register rows first — declare outside so it's available below
       let rowsData: any[] = [];
-      const rowsResp = await fetch(`${API_BASE}/registers/${engagementId}/rows`);
+      const rowsResp = await fetch(`${API_BASE}/registers/gstr2b/${engagementId}/rows`);
       if (rowsResp.ok) {
         rowsData = await rowsResp.json();
         setRows(rowsData);
       }
 
       // Fetch register metadata
-      const regResp = await fetch(`${API_BASE}/registers/${engagementId}`);
+      const regResp = await fetch(`${API_BASE}/registers/gstr2b/${engagementId}`);
       if (regResp.ok) {
         const regData = await regResp.json();
         if (regData && regData.length > 0) {
@@ -91,7 +90,7 @@ export default function PurchaseRegistry() {
     formData.append("file", file);
 
     try {
-      const resp = await fetch(`${API_BASE}/registers/upload/${engagementId}`, {
+      const resp = await fetch(`${API_BASE}/registers/upload-gstr2b/${engagementId}`, {
         method: 'POST',
         body: formData,
       });
@@ -114,10 +113,10 @@ export default function PurchaseRegistry() {
   };
 
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Purchase Registry</h1>
+          <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">GSTR-2B Registry</h1>
           <p className="text-slate-500">Upload and view your Purchase register excel data.</p>
         </div>
 
@@ -148,10 +147,10 @@ export default function PurchaseRegistry() {
               {uploading ? <Loader2 size={32} className="animate-spin" /> : <FileSpreadsheet size={32} />}
             </div>
             <h3 className="text-lg font-bold text-slate-900">
-              {uploading ? 'Analyzing Register...' : 'Upload Purchase Registry File'}
+              {uploading ? 'Analyzing Register...' : 'Upload GSTR-2B Registry File'}
             </h3>
             <p className="text-sm text-slate-500 max-w-sm mt-2">
-              Select your purchase register data. Arista AI will automatically map fields.
+              Select your GSTR-2B register data. Arista AI will automatically map fields.
             </p>
             {!uploading && (
               <button className="mt-6 bg-slate-900 text-white px-8 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-800 transition-all shadow-md active:scale-95">
@@ -198,7 +197,7 @@ export default function PurchaseRegistry() {
                <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
                  <h3 className="font-bold text-slate-800 flex items-center gap-2">
                    <FileText size={18} className="text-emerald-500" />
-                   Purchase Registry Data
+                   GSTR-2B Registry Data
                  </h3>
                  <div className="text-xs font-medium text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">
                    {rows.length} rows loaded
@@ -243,6 +242,6 @@ export default function PurchaseRegistry() {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { Upload, CheckCircle, AlertCircle, Loader2, Eye, Trash2, X, RefreshCw, Settings, Check } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 
@@ -163,7 +162,7 @@ export default function BillOfSaleInbox() {
     activeTab === 'failed' ? failedRows : bills;
 
   const tabClass = (t: Tab) =>
-    `text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === t ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`;
+    `shrink-0 whitespace-nowrap text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === t ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`;
 
   const emptyText =
     activeTab === 'missing_data' ? 'No bills with missing data.' :
@@ -172,11 +171,11 @@ export default function BillOfSaleInbox() {
 
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6">
         <div className="flex justify-between items-center bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Bill of Sale Inbox</h1>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Bill of Sale Inbox</h1>
             <p className="text-slate-500 text-sm">Manage and review sales vouchers for this engagement.</p>
           </div>
 
@@ -214,8 +213,8 @@ export default function BillOfSaleInbox() {
         </div>
 
         {/* Tabs + Actions Bar */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-          <div className="flex items-center gap-6">
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-1 lg:flex-row lg:items-center lg:justify-between">
+          <div className="scroll-x flex items-center gap-5 sm:gap-6">
             <button onClick={() => setActiveTab('all')} className={tabClass('all')}>All Bills</button>
             <button onClick={() => setActiveTab('missing_data')} className={tabClass('missing_data')}>
               Missing Data
@@ -237,7 +236,7 @@ export default function BillOfSaleInbox() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 relative">
+          <div className="flex flex-wrap items-center gap-2 relative">
             {activeTab === 'failed' && failedRows.length > 0 && (
               <button
                 onClick={retryAllFailed}
@@ -304,8 +303,48 @@ export default function BillOfSaleInbox() {
           </div>
         </div>
 
-        {/* ── BILLS TABLE ─────────────────────────────────────────────────── */}
-        <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+        {/* phone: one card per bill */}
+        <div className="space-y-3 md:hidden">
+          {loading ? (
+            <div className="py-16 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></div>
+          ) : filteredBills.length === 0 ? (
+            <div className="audit-card py-12 text-center text-slate-400 italic">{emptyText}</div>
+          ) : filteredBills.map((b) => (
+            <div key={b.id} className="audit-card space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-xs uppercase text-slate-500">{b.sale_number || b.filename}</p>
+                  <p className="mt-0.5 truncate font-bold text-slate-900">{b.buyer_name || '—'}</p>
+                </div>
+                <p className="shrink-0 font-black text-slate-900">{money(b.total_value)}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                <span>{b.sale_date ? new Date(b.sale_date).toLocaleDateString('en-IN') : 'No date'}</span>
+                {b.buyer_gstin && <span className="font-mono">{b.buyer_gstin}</span>}
+                {b.taxable_value ? <span>Taxable {money(b.taxable_value)}</span> : null}
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="min-w-0">
+                  {b.match_status ? (
+                    <span className={`text-[10px] font-black uppercase tracking-tight ${b.match_status === 'matched' ? 'text-emerald-600' : 'text-rose-600'}`}>{b.match_status.replace(/_/g, ' ')}</span>
+                  ) : b.status === 'failed' ? (
+                    <span className="text-[10px] font-black uppercase tracking-tight text-rose-600">Extraction failed</span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase italic text-slate-400"><Loader2 size={10} className="animate-spin" /> Processing...</span>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <a href={`${BACKEND_URL}/storage/${engagementId}/bills_of_sale/${b.filename}`} target="_blank" className="p-2 rounded hover:bg-slate-200 text-slate-600" title="View PDF"><Eye size={16} /></a>
+                  <button onClick={() => handleReprocess(b.id)} className="p-2 rounded hover:bg-blue-50 text-slate-400 hover:text-blue-600" title="Reprocess"><RefreshCw size={16} /></button>
+                  <button onClick={() => setFileToDelete(b.id)} className="p-2 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="Delete"><Trash2 size={16} /></button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* tablet / desktop: full table */}
+        <div className="hidden md:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
           <table className="w-full text-[11px] whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200">
@@ -447,6 +486,6 @@ export default function BillOfSaleInbox() {
           </div>
         </div>
       )}
-    </DashboardLayout>
+    </>
   );
 }

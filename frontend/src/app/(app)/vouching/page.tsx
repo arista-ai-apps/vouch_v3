@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { Upload, CheckCircle, AlertCircle, Loader2, Eye, Trash2, X, RefreshCw, Sparkles, ThumbsUp, ChevronDown, ChevronUp, Settings, Check } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 
@@ -353,11 +352,11 @@ export default function VoucherInbox() {
 
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6">
         <div className="flex justify-between items-center bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Voucher Inbox</h1>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Voucher Inbox</h1>
             <p className="text-slate-500 text-sm">Manage and review purchase vouchers for this engagement.</p>
           </div>
 
@@ -395,17 +394,17 @@ export default function VoucherInbox() {
         </div>
 
         {/* Tabs + Actions Bar */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-          <div className="flex items-center gap-6">
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-1 lg:flex-row lg:items-center lg:justify-between">
+          <div className="scroll-x flex items-center gap-5 sm:gap-6">
             <button
               onClick={() => setActiveTab('all')}
-              className={`text-sm pb-2 px-1 transition-all ${activeTab === 'all' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
+              className={`shrink-0 whitespace-nowrap text-sm pb-2 px-1 transition-all ${activeTab === 'all' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
             >
               All Vouchers
             </button>
             <button
                onClick={() => setActiveTab('missing_data')}
-               className={`text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'missing_data' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
+               className={`shrink-0 whitespace-nowrap text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'missing_data' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
             >
               Missing Data
               {missingDataRows.length > 0 && (
@@ -414,7 +413,7 @@ export default function VoucherInbox() {
             </button>
             <button
               onClick={() => setActiveTab('missing_hsn')}
-              className={`text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'missing_hsn' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
+              className={`shrink-0 whitespace-nowrap text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'missing_hsn' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
             >
               Missing HSN
               {missingHsnCount > 0 && (
@@ -423,7 +422,7 @@ export default function VoucherInbox() {
             </button>
             <button
               onClick={() => setActiveTab('missing_eway')}
-              className={`text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'missing_eway' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
+              className={`shrink-0 whitespace-nowrap text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'missing_eway' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
             >
               Missing Eway Bill
               {missingEwayRows.length > 0 && (
@@ -432,7 +431,7 @@ export default function VoucherInbox() {
             </button>
             <button
               onClick={() => setActiveTab('tax_type_mismatch')}
-              className={`text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'tax_type_mismatch' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
+              className={`shrink-0 whitespace-nowrap text-sm pb-2 px-1 transition-all flex items-center gap-2 ${activeTab === 'tax_type_mismatch' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-slate-700'}`}
             >
               Tax Type Mismatch
               {taxMismatchRows.length > 0 && (
@@ -441,7 +440,7 @@ export default function VoucherInbox() {
             </button>
           </div>
           {activeTab === 'all' && (
-            <div className="flex items-center gap-2 relative">
+            <div className="flex flex-wrap items-center gap-2 relative">
               <button
                 onClick={handleRefreshReconciliation}
                 disabled={reconciling}
@@ -508,8 +507,50 @@ export default function VoucherInbox() {
         </div>
 
         {/* ── ALL VOUCHERS TABLE ─────────────────────────────────────────────── */}
-        {activeTab === 'all' && (
-          <div className="audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
+        {activeTab === 'all' && (<>
+          {/* phone: one card per voucher */}
+          <div className="space-y-3 md:hidden">
+            {loading ? (
+              <div className="py-16 text-center"><Loader2 className="animate-spin mx-auto text-slate-400" /></div>
+            ) : filteredVouchers.length === 0 ? (
+              <div className="audit-card py-12 text-center text-slate-400 italic">No vouchers uploaded yet.</div>
+            ) : filteredVouchers.map((v) => (
+              <div key={v.id} className="audit-card space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs uppercase text-slate-500">{v.invoice_number || v.filename}</p>
+                    <p className="mt-0.5 truncate font-bold text-slate-900">{v.vendor_name || '—'}</p>
+                  </div>
+                  <p className="shrink-0 font-black text-slate-900">{v.total_value ? `₹${v.total_value.toLocaleString('en-IN')}` : '—'}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                  <span>{v.invoice_date ? new Date(v.invoice_date).toLocaleDateString('en-IN') : 'No date'}</span>
+                  <span className="font-mono">HSN {!isMissingHsn(v.hsn_code) ? v.hsn_code : <span className="text-rose-500">missing</span>}</span>
+                  {v.taxable_value ? <span>Taxable ₹{v.taxable_value.toLocaleString('en-IN')}</span> : null}
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="min-w-0">
+                    {v.match_status ? (
+                      <span className={`text-[10px] font-black uppercase tracking-tight ${v.match_status === 'matched' ? 'text-emerald-600' : v.match_status?.includes('itc_review') ? 'text-amber-600' : 'text-rose-600'}`}>
+                        {v.match_status?.replace(/_/g, ' ').replace('itc review', '(ITC Review)')}
+                      </span>
+                    ) : v.status === 'failed' ? (
+                      <span className="text-[10px] font-black uppercase tracking-tight text-rose-600">Extraction failed</span>
+                    ) : (
+                      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase italic text-slate-400"><Loader2 size={10} className="animate-spin" /> Processing...</span>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <a href={`${BACKEND_URL}/storage/${engagementId}/${v.filename}`} target="_blank" className="p-2 rounded hover:bg-slate-200 text-slate-600" title="View PDF"><Eye size={16} /></a>
+                    <button onClick={() => handleReprocess(v.id)} className="p-2 rounded hover:bg-blue-50 text-slate-400 hover:text-blue-600" title="Reprocess"><RefreshCw size={16} /></button>
+                    <button onClick={() => handleDeleteClick(v.id)} className="p-2 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="Delete"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* tablet / desktop: full table */}
+          <div className="hidden md:block audit-card p-0 overflow-x-auto bg-white shadow-xl shadow-slate-100 border-slate-200">
             <table className="w-full text-[11px] whitespace-nowrap">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
@@ -695,7 +736,7 @@ export default function VoucherInbox() {
               </tbody>
             </table>
           </div>
-        )}
+        </>)}
 
         {/* ── MISSING HSN TAB ───────────────────────────────────────────────── */}
         {activeTab === 'missing_hsn' && (
@@ -1052,6 +1093,6 @@ export default function VoucherInbox() {
           </div>
         </div>
       )}
-    </DashboardLayout>
+    </>
   );
 }

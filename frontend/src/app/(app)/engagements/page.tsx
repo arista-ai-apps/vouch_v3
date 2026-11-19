@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { Plus, Filter, Calendar } from 'lucide-react';
 
 const engagements = [
@@ -11,11 +10,11 @@ const engagements = [
 
 export default function EngagementsPage() {
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6">
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Engagements</h1>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Engagements</h1>
             <p className="text-slate-500">View and manage audit engagements for your clients.</p>
           </div>
           <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm">
@@ -24,8 +23,8 @@ export default function EngagementsPage() {
           </button>
         </div>
 
-        <div className="audit-card flex items-center justify-between bg-white px-6">
-          <div className="flex items-center gap-6">
+        <div className="audit-card flex flex-col gap-3 bg-white sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
              <div className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer font-medium hover:text-blue-600">
                <Filter size={16} />
                All Statuses
@@ -40,7 +39,7 @@ export default function EngagementsPage() {
 
         <div className="grid grid-cols-1 gap-4">
           {engagements.map((eng) => (
-            <div key={eng.id} className="audit-card flex items-center justify-between hover:border-blue-200 transition-all cursor-pointer">
+            <div key={eng.id} className="audit-card flex flex-col gap-4 hover:border-blue-200 transition-all cursor-pointer sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-6">
                 <div className="w-12 h-12 bg-slate-50 rounded-lg flex items-center justify-center border text-slate-400">
                    <Calendar size={24} />
@@ -51,7 +50,7 @@ export default function EngagementsPage() {
                 </div>
               </div>
               
-              <div className="flex items-center gap-12">
+              <div className="flex flex-wrap items-center justify-between gap-4 sm:gap-12">
                 <div className="text-right">
                   <p className="text-xs text-slate-400 uppercase font-bold tracking-tight">Vouchers</p>
                   <p className="text-sm font-bold text-slate-700">{eng.files}</p>
@@ -71,6 +70,6 @@ export default function EngagementsPage() {
           ))}
         </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }

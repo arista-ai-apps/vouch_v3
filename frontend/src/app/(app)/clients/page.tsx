@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { Plus, Search, Building2 } from 'lucide-react';
 
 const clients = [
@@ -11,11 +10,11 @@ const clients = [
 
 export default function ClientsPage() {
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6">
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Clients</h1>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Clients</h1>
             <p className="text-slate-500">Manage your audit clients and their profiles.</p>
           </div>
           <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm">
@@ -56,6 +55,6 @@ export default function ClientsPage() {
           ))}
         </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }

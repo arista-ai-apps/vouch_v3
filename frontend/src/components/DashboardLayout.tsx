@@ -1,56 +1,98 @@
 "use client";
 
 import Sidebar from "@/components/Sidebar";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Menu } from "lucide-react";
+import { useEngagement } from "@/lib/engagement";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  const [period, setPeriod] = useState("March 2026");
+/**
+ * App shell: fixed navy sidebar on desktop (lg and up), slide-out drawer on tablet and phone.
+ * Mounted once by the (app) route-group layout, so it persists across navigations.
+ */
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const { clientName, period } = useEngagement();
+  const [authed, setAuthed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      if (localStorage.getItem("auth") !== "true") {
-        router.replace("/login");
-        return;
-      }
-      const eid = localStorage.getItem('engagementId');
-      if (eid === '12') {
-        setPeriod("April 2026");
-      } else {
-        setPeriod("March 2026");
-      }
+    if (localStorage.getItem("auth") !== "true") {
+      router.replace("/login");
+      return;
     }
+    setAuthed(true);
   }, [router]);
+
+  // close the drawer on navigation, lock page scroll while it is open, close on Escape
+  useEffect(() => { setDrawerOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawerOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [drawerOpen]);
 
   function handleLogout() {
     localStorage.removeItem("auth");
     router.push("/login");
   }
 
+  if (!authed) {
+    return <div className="grid min-h-dvh place-items-center bg-background"><div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-brand" /></div>;
+  }
+
   return (
-    <div className="flex h-screen bg-[#f8fafc]">
-      <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden bg-slate-50">
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center px-8 justify-between shadow-sm z-10">
-          <div className="flex items-center gap-4">
-            <h2 className="text-sm font-black text-slate-800 uppercase tracking-[0.2em] border-r pr-4 border-slate-200">Audit Workspace</h2>
-            <div className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-[10px] font-black uppercase tracking-wider">
-               Engagement: {period}
-            </div>
+    <div className="flex h-dvh overflow-hidden bg-background">
+      {/* desktop sidebar */}
+      <aside className="hidden shrink-0 lg:block"><Sidebar /></aside>
+
+      {/* tablet / phone drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 animate-fade-in bg-[#0a0f1e]/55 backdrop-blur-[2px]" onClick={() => setDrawerOpen(false)} />
+          <div className="absolute inset-y-0 left-0 animate-slide-in-left shadow-2xl">
+            <Sidebar onNavigate={() => setDrawerOpen(false)} onClose={() => setDrawerOpen(false)} />
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-slate-500">User: CA Article</span>
-            <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs">
-              CA
-            </div>
-            <button onClick={handleLogout} className="text-xs text-slate-400 hover:text-slate-600 transition-colors">
-              Logout
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-7">
+          <button
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open menu"
+            className="-ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground lg:hidden"
+          >
+            <Menu size={20} />
+          </button>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="eyebrow hidden sm:inline">Audit workspace</span>
+            {(clientName || period) && (
+              <span className="inline-flex min-w-0 max-w-full items-center gap-2 truncate rounded-full border border-border bg-card px-3 py-1 text-[11px] font-bold text-foreground">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+                <span className="truncate">{[clientName, period].filter(Boolean).join(" · ")}</span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden text-[13px] text-muted-foreground md:inline">CA Article</span>
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-[#0a0f1e] text-xs font-bold text-white">CA</div>
+            <button
+              onClick={handleLogout}
+              aria-label="Log out"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-xs font-bold text-muted-foreground transition-colors hover:border-border hover:bg-card hover:text-red-600 sm:px-3"
+            >
+              <LogOut size={14} /> <span className="hidden sm:inline">Log out</span>
             </button>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto p-8">
-          {children}
+
+        <main className="app-backdrop custom-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-7 md:py-8">
+          <div key={pathname} className="page-enter mx-auto w-full max-w-[1280px]">{children}</div>
         </main>
       </div>
     </div>

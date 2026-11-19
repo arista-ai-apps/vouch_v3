@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { 
   FileSpreadsheet, 
   CloudUpload, 
@@ -221,11 +220,11 @@ export default function UploadsPortal() {
   );
 
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tighter uppercase tracking-[0.1em]">Registry Upload Portal</h1>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Registry Upload Portal</h1>
           </div>
           <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 border px-3 py-1.5 rounded-lg border-slate-200">
              <Info size={12} />
@@ -344,6 +343,6 @@ export default function UploadsPortal() {
            </div>
         </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }

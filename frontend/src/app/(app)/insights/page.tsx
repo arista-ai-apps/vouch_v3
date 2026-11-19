@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, RefreshCw, ShieldAlert, Truck, Copy, Landmark, TrendingUp, Tags } from "lucide-react";
 
@@ -168,11 +167,11 @@ export default function InsightsPage() {
   const maxCat = Math.max(1, ...(s?.categories.map((c) => c.value) ?? [1]));
 
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6 max-w-6xl mx-auto">
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 border-b-4 border-blue-600 inline-block pb-1">Compliance Intelligence</h1>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Compliance Intelligence</h1>
             <p className="text-slate-500 mt-2">Automated ITC, e-way bill, TDS, duplicate and trend analysis across all extracted vouchers. Flags are indicators for CA review.</p>
           </div>
           <button onClick={load} className="flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-md text-sm font-bold hover:bg-slate-50">
@@ -199,10 +198,10 @@ export default function InsightsPage() {
               </div>
             )}
 
-            <div className="flex gap-1 border-b border-slate-200">
+            <div className="scroll-x flex gap-1 border-b border-slate-200">
               {TABS.map((t) => (
                 <button key={t.id} onClick={() => setTab(t.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-colors ${tab === t.id ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                  className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-colors ${tab === t.id ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
                   <t.icon size={15} /> {t.label}
                 </button>
               ))}
@@ -329,6 +328,6 @@ export default function InsightsPage() {
           </>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 }

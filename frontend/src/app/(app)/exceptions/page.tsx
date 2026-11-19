@@ -1,17 +1,16 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { AlertCircle, FileText, CheckCircle, MessageSquare, ChevronRight } from 'lucide-react';
 
 const exceptions: any[] = [];
 
 export default function ExceptionsPage() {
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6">
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Exceptions</h1>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Exceptions</h1>
             <p className="text-slate-500">Review discrepancies found during the reconciliation process.</p>
           </div>
         </div>
@@ -52,6 +51,6 @@ export default function ExceptionsPage() {
           ))}
         </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { Upload, FileSpreadsheet, Check, Info, Loader2, AlertCircle } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -96,10 +95,10 @@ export default function RegisterUpload() {
   };
 
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6 max-w-4xl">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Register Upload</h1>
+          <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Register Upload</h1>
           <p className="text-slate-500">Upload your Purchase or Sales register (Excel/CSV) for reconciliation.</p>
         </div>
 
@@ -217,6 +216,6 @@ export default function RegisterUpload() {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 }

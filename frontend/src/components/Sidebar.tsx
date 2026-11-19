@@ -2,89 +2,81 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import { 
-  Inbox, 
-  FileText,
-  Building2,
-  Settings,
-  LogOut,
-  CloudUpload,
-  Receipt,
-  TrendingUp
-} from 'lucide-react';
+import { Inbox, FileText, LogOut, CloudUpload, Receipt, TrendingUp, X } from "lucide-react";
+import { useEngagement } from "@/lib/engagement";
 
 const menuItems = [
-  { name: 'Voucher Inbox', icon: Inbox, path: '/vouching' },
-  { name: 'Bill of Sale Inbox', icon: Receipt, path: '/bill-of-sale' },
-  { name: 'Registry Uploads', icon: CloudUpload, path: '/uploads' },
-  { name: 'Verification Report', icon: FileText, path: '/reports' },
-  { name: 'Compliance Insights', icon: TrendingUp, path: '/insights' },
+  { name: "Voucher Inbox", icon: Inbox, path: "/vouching" },
+  { name: "Bill of Sale Inbox", icon: Receipt, path: "/bill-of-sale" },
+  { name: "Registry Uploads", icon: CloudUpload, path: "/uploads" },
+  { name: "Verification Report", icon: FileText, path: "/reports" },
+  { name: "Compliance Insights", icon: TrendingUp, path: "/insights" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: () => void }) {
   const pathname = usePathname();
-  const [companyContext, setCompanyContext] = useState({ name: 'Acme Corporation', gstin: '27ABCDE1234F1Z5' });
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-       const eid = localStorage.getItem('engagementId');
-       if (eid === '12') {
-         setCompanyContext({ name: 'RB systems', gstin: '27RBSYS1234P1Z1' });
-       } else {
-         setCompanyContext({ name: 'Acme Corporation', gstin: '27ABCDE1234F1Z5' });
-       }
-    }
-  }, []);
+  const { clientName, clientGstin } = useEngagement();
 
   return (
-    <div className="w-64 bg-[#0f172a] text-slate-300 flex flex-col h-full border-r border-slate-800 shadow-2xl">
-      <div className="p-6 flex items-center gap-3">
-        <div className="bg-blue-600 p-1.5 rounded-lg text-white shadow-lg shadow-blue-900/50">
-          <Building2 size={20} />
-        </div>
-        <span className="font-black text-white text-lg tracking-tighter">ARISTA AI</span>
+    <div className="grain relative isolate flex h-full w-[272px] max-w-[85vw] flex-col overflow-hidden bg-[#0a0f1e] text-white">
+      {/* faint orbit ring, same motif as the login screen */}
+      <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-40 -z-10 h-[420px] w-[420px]">
+        <div className="absolute inset-0 rounded-full border border-white/[0.06]" />
+        <div className="absolute inset-[60px] rounded-full border border-dashed border-white/[0.07]" />
+        <div className="absolute inset-[130px] rounded-full bg-[radial-gradient(circle,rgba(230,80,27,0.22),rgba(230,80,27,0)_68%)]" />
       </div>
 
-      <div className="px-4 py-2">
-        <div className="bg-slate-800/50 rounded-lg p-3 border border-slate-700/50">
-          <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest mb-1">Company Context</p>
-          <p className="text-sm font-bold text-white truncate">{companyContext.name}</p>
-          <p className="text-[10px] text-slate-400 font-mono mt-0.5">{companyContext.gstin}</p>
+      <div className="flex h-[72px] shrink-0 items-center justify-between px-6">
+        <Link href="/" className="flex items-baseline gap-2" onClick={onNavigate}>
+          <span className="font-serif text-[28px] leading-none tracking-tight">Arista</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand">SV-CIE</span>
+        </Link>
+        {onClose && (
+          <button onClick={onClose} aria-label="Close menu" className="grid h-9 w-9 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white lg:hidden">
+            <X size={18} />
+          </button>
+        )}
+      </div>
+
+      <div className="px-4 pb-2">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-3.5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">Client</p>
+          <p className="mt-1 truncate text-[14px] font-bold">{clientName || "No client selected"}</p>
+          {clientGstin && <p className="mt-0.5 truncate font-mono text-[10.5px] text-white/45">{clientGstin}</p>}
         </div>
       </div>
 
-      <nav className="flex-1 mt-6 px-4 space-y-1">
+      <p className="px-7 pb-2 pt-5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/40">Audit workspace</p>
+      <nav className="custom-scrollbar flex-1 space-y-1 overflow-y-auto px-3">
         {menuItems.map((item) => {
-          const isActive = pathname === item.path;
+          const isActive = pathname === item.path || pathname.startsWith(item.path + "/");
           return (
             <Link
-              key={item.name}
+              key={item.path}
               href={item.path}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 group ${isActive
-                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20 translate-x-1'
-                  : 'hover:bg-slate-800/50 hover:text-white'
-                }`}
+              onClick={onNavigate}
+              className={`group/nav relative flex h-11 items-center gap-3 rounded-[10px] px-3 text-[13.5px] font-medium tracking-tight transition-all duration-200 ${
+                isActive ? "bg-white/[0.09] text-white" : "text-white/65 hover:bg-white/[0.06] hover:text-white"
+              }`}
             >
-              <item.icon size={18} className={`${isActive ? 'text-white' : 'text-slate-500 group-hover:text-blue-400'}`} />
+              <span
+                aria-hidden
+                className={`absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand transition-all duration-300 ${isActive ? "opacity-100" : "scale-y-0 opacity-0"}`}
+              />
+              <item.icon size={18} className={`transition-colors ${isActive ? "text-brand" : "text-white/50 group-hover/nav:text-white/80"}`} />
               {item.name}
             </Link>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t border-slate-800 space-y-1">
-        <div className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-500 hover:text-white transition-colors cursor-pointer">
-          <Settings size={14} />
-          System Settings
-        </div>
-        <Link 
-          href="/" 
-          onClick={() => localStorage.removeItem('engagementId')}
-          className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
+      <div className="space-y-1 border-t border-white/10 p-3 pb-4">
+        <Link
+          href="/"
+          onClick={() => { localStorage.removeItem("engagementId"); onNavigate?.(); }}
+          className="flex h-10 items-center gap-3 rounded-[10px] px-3 text-[13.5px] font-medium text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
         >
-          <LogOut size={14} />
-          Switch Company
+          <LogOut size={16} /> Switch client
         </Link>
       </div>
     </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { Download, FileText, PieChart, TrendingUp, ShieldCheck, CheckCircle, AlertCircle, Loader2, RefreshCw, Building2, Receipt, Users } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useEngagement } from '@/lib/engagement';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 const API_BASE = `${BACKEND_URL}/api/v1`;
@@ -51,6 +51,7 @@ function StatCard({ label, value, color }: { label: string; value: string; color
 }
 
 export default function ReportsPage() {
+  const eng = useEngagement();
   const [invSummary, setInvSummary] = useState<InvoiceSummary | null>(null);
   const [bosSummary, setBosSummary] = useState<BosSummary | null>(null);
   const [engagementId, setEngagementId] = useState<number | null>(null);
@@ -117,18 +118,18 @@ export default function ReportsPage() {
     bosSummary.extraction_rate >= 50 ? 'bg-amber-400' : 'bg-rose-500';
 
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-8 max-w-5xl mx-auto">
         {/* Header */}
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 border-b-4 border-blue-600 inline-block pb-1">Verification Report</h1>
-            <p className="text-slate-500 mt-2">Engagement: Acme Corp — March 2026 Audit</p>
+            <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Verification Report</h1>
+            <p className="text-slate-500 mt-2">Engagement: {[eng.clientName, eng.period].filter(Boolean).join(" — ") || "—"}</p>
             {lastUpdated && (
               <p className="text-[10px] text-slate-400 mt-1 font-mono">Last refreshed: {lastUpdated}</p>
             )}
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             <button
               onClick={fetchSummary}
               className="flex items-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded font-bold text-sm hover:bg-slate-200 transition-all border"
@@ -162,14 +163,14 @@ export default function ReportsPage() {
                 <div className="bg-blue-600 p-1.5 rounded-lg text-white shadow-sm">
                   <FileText size={16} />
                 </div>
-                <h2 className="text-base font-black text-slate-800 uppercase tracking-wide">Purchase Vouching — Invoice Summary</h2>
+                <h2 className="text-base font-black text-slate-800 font-sans uppercase tracking-wide">Purchase Vouching — Invoice Summary</h2>
               </div>
             </div>
 
             {invSummary ? (
               <>
                 {/* Stat Cards */}
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
                   {[
                     { label: 'Total Vouchers', value: invSummary.total.toString(), color: 'text-slate-800' },
                     { label: 'Matched', value: invSummary.matched.toString(), color: 'text-emerald-600' },
@@ -179,7 +180,7 @@ export default function ReportsPage() {
                 </div>
 
                 {/* Value Cards */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="audit-card bg-white">
                     <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Total Invoice Value (All)</p>
                     <p className="text-2xl font-black text-slate-800">{fmt(invSummary.total_value)}</p>
@@ -204,8 +205,8 @@ export default function ReportsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-8">
-                  <div className="col-span-2 space-y-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+                  <div className="space-y-6 lg:col-span-2">
                     {/* Quality Score */}
                     <div className="audit-card flex items-center gap-8">
                       <div className="relative w-40 h-40 shrink-0">
@@ -366,14 +367,14 @@ export default function ReportsPage() {
                 <div className="bg-emerald-600 p-1.5 rounded-lg text-white shadow-sm">
                   <Receipt size={16} />
                 </div>
-                <h2 className="text-base font-black text-slate-800 uppercase tracking-wide">Sales Vouching — Bill of Sale Summary</h2>
+                <h2 className="text-base font-black text-slate-800 font-sans uppercase tracking-wide">Sales Vouching — Bill of Sale Summary</h2>
               </div>
             </div>
 
             {bosSummary ? (
               <>
                 {/* Stat Cards */}
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
                   {[
                     { label: 'Total Bills', value: bosSummary.total.toString(), color: 'text-slate-800' },
                     { label: 'Matched', value: bosSummary.matched.toString(), color: 'text-emerald-600' },
@@ -383,7 +384,7 @@ export default function ReportsPage() {
                 </div>
 
                 {/* Value Cards */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="audit-card bg-white">
                     <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Total Sale Value (All)</p>
                     <p className="text-2xl font-black text-slate-800">{fmt(bosSummary.total_value)}</p>
@@ -408,8 +409,8 @@ export default function ReportsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-8">
-                  <div className="col-span-2 space-y-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+                  <div className="space-y-6 lg:col-span-2">
                     {/* Extraction Rate */}
                     <div className="audit-card flex items-center gap-8">
                       <div className="relative w-40 h-40 shrink-0">
@@ -592,6 +593,6 @@ export default function ReportsPage() {
           </>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 }

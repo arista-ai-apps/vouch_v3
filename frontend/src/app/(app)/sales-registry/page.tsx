@@ -1,6 +1,5 @@
 "use client";
 
-import DashboardLayout from "@/components/DashboardLayout";
 import { FileSpreadsheet, Info, Loader2, AlertCircle, FileText, CheckCircle } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 
@@ -96,10 +95,10 @@ export default function SalesRegistry() {
   };
 
   return (
-    <DashboardLayout>
+    <>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Sales Registry</h1>
+          <h1 className="text-[2rem] leading-[1.08] text-foreground sm:text-[2.6rem]">Sales Registry</h1>
           <p className="text-slate-500">Upload and view your Sales register Excel data.</p>
         </div>
 
@@ -223,6 +222,6 @@ export default function SalesRegistry() {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 }
